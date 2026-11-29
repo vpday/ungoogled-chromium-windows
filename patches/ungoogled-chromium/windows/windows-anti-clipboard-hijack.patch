@@ -217,15 +217,16 @@ diff --git a/third_party/blink/renderer/core/editing/commands/clipboard_commands
 index bb195df8d1c..67840ea705b 100644
 --- a/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
 +++ b/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
-@@ -60,6 +60,7 @@
+@@ -60,6 +60,8 @@
  #include "third_party/blink/renderer/platform/loader/fetch/fetch_parameters.h"
  #include "third_party/blink/renderer/platform/loader/fetch/resource_fetcher.h"
  #include "third_party/blink/renderer/platform/loader/fetch/resource_request.h"
++#include "third_party/blink/renderer/core/editing/selection_template.h"
 +#include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
  
  namespace blink {
  
-@@ -137,6 +138,49 @@ DataTransfer* CreateBeforeInputDataTransfer(
+@@ -137,6 +139,49 @@ DataTransfer* CreateBeforeInputDataTransfer(
                                DataTransferAccessPolicy::kReadable, data_object);
  }
  
@@ -265,7 +266,7 @@ index bb195df8d1c..67840ea705b 100644
 +  if (!data_object)
 +    return false;
 +  for (const String& type : data_object->Types()) {
-+    if (type.StartsWith("application/x-") || type == "vscode-editor-data") {
++    if (type.starts_with("application/x-") || type == "vscode-editor-data") {
 +      return true;
 +    }
 +  }
@@ -275,14 +276,14 @@ index bb195df8d1c..67840ea705b 100644
  }  // namespace
  
  bool ClipboardCommands::CanReadClipboard(LocalFrame& frame,
-@@ -274,6 +318,19 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
+@@ -274,6 +319,19 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
            : DataObject::CreateFromClipboard(target->GetExecutionContext(),
                                              system_clipboard, paste_mode));
  
-+  const SelectionInDOMTree snapshot_selection =
++  const SelectionInDomTree snapshot_selection =
 +      (event_type == event_type_names::kCopy)
-+          ? frame.Selection().GetSelectionInDOMTree()
-+          : SelectionInDOMTree();
++          ? frame.Selection().GetSelectionInDomTree()
++          : SelectionInDomTree();
 +  const String original_plain_text =
 +      (event_type == event_type_names::kCopy)
 +          ? frame.SelectedTextForClipboard()
@@ -295,13 +296,13 @@ index bb195df8d1c..67840ea705b 100644
    bool no_default_processing = false;
    {
      base::AutoReset<ExecutionContextClipboardEventState::State> reset =
-@@ -284,8 +341,60 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
+@@ -284,8 +342,60 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
      target->DispatchEvent(*evt);
      no_default_processing = evt->defaultPrevented();
    }
 +
 +  if (event_type == event_type_names::kCopy &&
-+      frame.Selection().GetSelectionInDOMTree().IsNone() &&
++      frame.Selection().GetSelectionInDomTree().IsNone() &&
 +      !snapshot_selection.IsNone()) {
 +    frame.Selection().SetSelection(snapshot_selection, SetSelectionOptions());
 +  }
@@ -313,8 +314,8 @@ index bb195df8d1c..67840ea705b 100644
 +        (source == EditorCommandSource::kDom) ||
 +        IsProductivityClipboardData(data_object) ||
 +        (snapshot_selection.IsRange() &&
-+         (EnclosingTextControl(snapshot_selection.Start()) ||
-+          IsEditable(*snapshot_selection.Start().AnchorNode())));
++         (EnclosingTextControl(snapshot_selection.ComputeStartPosition()) ||
++          IsEditable(*snapshot_selection.ComputeStartPosition().AnchorNode())));
 +
 +    const bool force_mode =
 +        frame.GetSettings() &&
@@ -330,7 +331,7 @@ index bb195df8d1c..67840ea705b 100644
 +      if (norm_clip.empty()) {
 +        data_object->SetData("text/plain", cleaned_orig);
 +        data_object->SetHTMLAndBaseURL(original_html, frame.GetDocument()->Url());
-+      } else if (!norm_orig.empty() && norm_clip.StartsWith(norm_orig)) {
++      } else if (!norm_orig.empty() && norm_clip.starts_with(norm_orig)) {
 +        if (norm_clip.length() == norm_orig.length()) {
 +          String cleaned_clip = CleanBlindWatermarks(clipboard_text);
 +          if (cleaned_clip != clipboard_text) {
@@ -347,7 +348,7 @@ index bb195df8d1c..67840ea705b 100644
 +            data_object->SetHTMLAndBaseURL(original_html, frame.GetDocument()->Url());
 +          }
 +        }
-+      } else if (force_mode && !norm_orig.empty() && !norm_clip.StartsWith(norm_orig)) {
++      } else if (force_mode && !norm_orig.empty() && !norm_clip.starts_with(norm_orig)) {
 +        data_object->SetData("text/plain", cleaned_orig);
 +        data_object->SetHTMLAndBaseURL(original_html, frame.GetDocument()->Url());
 +      }
@@ -390,7 +391,16 @@ diff --git a/third_party/blink/renderer/core/input/keyboard_event_manager.cc b/t
 index 6d86e2c5024..3452f26243e 100644
 --- a/third_party/blink/renderer/core/input/keyboard_event_manager.cc
 +++ b/third_party/blink/renderer/core/input/keyboard_event_manager.cc
-@@ -359,6 +359,25 @@ WebInputEventResult KeyboardEventManager::KeyEvent(
+@@ -19,6 +19,8 @@
+ #include "third_party/blink/renderer/core/dom/focus_params.h"
+ #include "third_party/blink/renderer/core/editing/editing_utilities.h"
+ #include "third_party/blink/renderer/core/editing/editor.h"
++#include "third_party/blink/renderer/core/editing/frame_selection.h"
++#include "third_party/blink/renderer/core/editing/selection_template.h"
+ #include "third_party/blink/renderer/core/events/keyboard_event.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
+@@ -359,6 +361,25 @@ WebInputEventResult KeyboardEventManager::KeyEvent(
  
        if (dispatch_result = node->DispatchEvent(*event);
            dispatch_result != DispatchEventResult::kNotCanceled) {
@@ -410,7 +420,7 @@ index 6d86e2c5024..3452f26243e 100644
 +              initial_key_event.windows_key_code == VKEY_INSERT));
 +#endif
 +        if (is_copy_key &&
-+            frame_->Selection().GetSelectionInDOMTree().IsRange()) {
++            frame_->Selection().GetSelectionInDomTree().IsRange()) {
 +          DefaultKeyboardEventHandler(event, node);
 +        }
          break;
@@ -420,13 +430,22 @@ diff --git a/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc b
 index 279bcebc170..55e4400a20f 100644
 --- a/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc
 +++ b/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc
-@@ -645,6 +645,16 @@ void ClipboardPromise::HandleWriteTextWithPermission(
+@@ -25,6 +25,8 @@
+ #include "third_party/blink/renderer/core/clipboard/system_clipboard.h"
+ #include "third_party/blink/renderer/core/dom/document.h"
+ #include "third_party/blink/renderer/core/editing/commands/clipboard_commands.h"
++#include "third_party/blink/renderer/core/editing/frame_selection.h"
++#include "third_party/blink/renderer/core/editing/selection_template.h"
+ #include "third_party/blink/renderer/core/execution_context/execution_context.h"
+ #include "third_party/blink/renderer/core/frame/local_dom_window.h"
+ #include "third_party/blink/renderer/core/frame/local_frame.h"
+@@ -645,6 +647,16 @@ void ClipboardPromise::HandleWriteTextWithPermission(
      return;
    }
  
 +  if (GetLocalFrame() && GetLocalFrame()->GetSettings() &&
 +      GetLocalFrame()->GetSettings()->GetForceTextSelectionUnlocked()) {
-+    if (GetLocalFrame()->Selection().GetSelectionInDOMTree().IsRange()) {
++    if (GetLocalFrame()->Selection().GetSelectionInDomTree().IsRange()) {
 +      script_promise_resolver_->RejectWithDOMException(
 +          DOMExceptionCode::kNotAllowedError,
 +          "WriteText suppressed by force selection mode.");
