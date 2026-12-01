@@ -1,24 +1,38 @@
+diff --git a/third_party/blink/renderer/core/dom/node.cc b/third_party/blink/renderer/core/dom/node.cc
+index 9f8e1a2b3c4..1a2b3c4d5e6 100644
+--- a/third_party/blink/renderer/core/dom/node.cc
++++ b/third_party/blink/renderer/core/dom/node.cc
+@@ -79,6 +79,7 @@
+ #include "third_party/blink/renderer/core/dom/tree_scope_adopter.h"
+ #include "third_party/blink/renderer/core/dom/user_action_element_set.h"
+ #include "third_party/blink/renderer/core/editing/editing_utilities.h"
++#include "third_party/blink/renderer/core/editing/frame_selection.h"
+ #include "third_party/blink/renderer/core/editing/markers/document_marker_controller.h"
+ #include "third_party/blink/renderer/core/editing/serializers/serialization.h"
+ #include "third_party/blink/renderer/core/event_target_names.h"
+@@ -2005,6 +2006,10 @@ bool Node::CanStartSelection() const {
+   if (IsEditable(*this)) {
+     return true;
+   }
++  if (GetDocument().GetFrame() &&
++      GetDocument().GetFrame()->Selection().IsForceTextSelectionActive()) {
++    return true;
++  }
+ 
+   if (GetLayoutObject()) {
+     const ComputedStyle& style = GetLayoutObject()->Style();
 diff --git a/third_party/blink/renderer/core/editing/dom_selection.cc b/third_party/blink/renderer/core/editing/dom_selection.cc
 index 70d6fd8e898..6e173848a24 100644
 --- a/third_party/blink/renderer/core/editing/dom_selection.cc
 +++ b/third_party/blink/renderer/core/editing/dom_selection.cc
-@@ -33,6 +33,7 @@
- #include "third_party/blink/renderer/core/dom/document.h"
- #include "third_party/blink/renderer/core/dom/node.h"
- #include "third_party/blink/renderer/core/dom/range.h"
-+#include "third_party/blink/renderer/core/frame/settings.h"
- #include "third_party/blink/renderer/core/dom/tree_scope.h"
- #include "third_party/blink/renderer/core/editing/editing_utilities.h"
- #include "third_party/blink/renderer/core/editing/ephemeral_range.h"
-@@ -361,8 +362,14 @@ void DomSelection::collapseToStart(ExceptionState& exception_state) {
+@@ -361,8 +361,13 @@ void DomSelection::collapseToStart(ExceptionState& exception_state) {
  }
  
  void DomSelection::empty() {
 -  if (IsAvailable())
 +  if (IsAvailable()) {
 +    if (DomWindow() && DomWindow()->GetFrame() &&
-+        DomWindow()->GetFrame()->GetSettings() &&
-+        DomWindow()->GetFrame()->GetSettings()->GetForceTextSelectionUnlocked()) {
++        DomWindow()->GetFrame()->Selection().IsForceTextSelectionActive()) {
 +      return;
 +    }
      Selection().Clear();
@@ -26,15 +40,14 @@ index 70d6fd8e898..6e173848a24 100644
  }
  
  // https://www.w3.org/TR/selection-api/#dom-selection-setbaseandextent
-@@ -741,8 +748,14 @@ void DomSelection::removeRange(Range* range, ExceptionState& exception_state) {
+@@ -741,8 +746,13 @@ void DomSelection::removeRange(Range* range, ExceptionState& exception_state) {
  }
  
  void DomSelection::removeAllRanges() {
 -  if (IsAvailable())
 +  if (IsAvailable()) {
 +    if (DomWindow() && DomWindow()->GetFrame() &&
-+        DomWindow()->GetFrame()->GetSettings() &&
-+        DomWindow()->GetFrame()->GetSettings()->GetForceTextSelectionUnlocked()) {
++        DomWindow()->GetFrame()->Selection().IsForceTextSelectionActive()) {
 +      return;
 +    }
      Selection().Clear();
@@ -42,26 +55,77 @@ index 70d6fd8e898..6e173848a24 100644
  }
  
  void DomSelection::addRange(Range* new_range) {
+diff --git a/third_party/blink/renderer/core/editing/frame_selection.cc b/third_party/blink/renderer/core/editing/frame_selection.cc
+index 11223344556..22334455667 100644
+--- a/third_party/blink/renderer/core/editing/frame_selection.cc
++++ b/third_party/blink/renderer/core/editing/frame_selection.cc
+@@ -725,6 +725,7 @@ void FrameSelection::Clear() {
+   SetSelectionAndEndTyping(SelectionInDomTree());
+   is_handle_visible_ = false;
+   is_directional_ = ShouldAlwaysUseDirectionalSelection(frame_);
++  alt_force_selection_active_ = false;
+ }
+ 
+ bool FrameSelection::SelectionHasFocus() const {
+@@ -1379,6 +1380,12 @@ String FrameSelection::SelectedTextForClipboard() const {
+                  .Build());
+ }
+ 
++bool FrameSelection::IsForceTextSelectionActive() const {
++  return alt_force_selection_active_ ||
++         (frame_ && frame_->GetSettings() &&
++          frame_->GetSettings()->GetForceTextSelectionUnlocked());
++}
++
+ bool FrameSelection::HasVisibleText() const {
+   const EphemeralRange range =
+       ComputeVisibleSelectionInDomTree().ToNormalizedEphemeralRange();
+diff --git a/third_party/blink/renderer/core/editing/frame_selection.h b/third_party/blink/renderer/core/editing/frame_selection.h
+index 33445566778..44556677889 100644
+--- a/third_party/blink/renderer/core/editing/frame_selection.h
++++ b/third_party/blink/renderer/core/editing/frame_selection.h
+@@ -256,6 +256,12 @@ class CORE_EXPORT FrameSelection final
+   void SetCaretBlinkingSuspended(bool);
+   bool IsCaretBlinkingSuspended() const;
+ 
++  bool IsAltForceSelectionActive() const { return alt_force_selection_active_; }
++  void SetAltForceSelectionActive(bool active) {
++    alt_force_selection_active_ = active;
++  }
++  bool IsForceTextSelectionActive() const;
++
+   // Focus
+   bool SelectionHasFocus() const;
+   void SetFrameIsFocused(bool);
+@@ -424,6 +430,7 @@ class CORE_EXPORT FrameSelection final
+   // as directional can have three values forward, backward or directionless.
+   bool is_directional_;
+   bool should_shrink_next_tap_ = false;
++  bool alt_force_selection_active_ = false;
+ 
+   // Controls text granularity used to adjust the selection's extent in
+   // moveRangeSelectionExtent.
 diff --git a/third_party/blink/renderer/core/editing/iterators/text_iterator.cc b/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
 index 05d44af8c2a..d74c3f689e1 100644
 --- a/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
 +++ b/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
-@@ -40,6 +40,7 @@
+@@ -39,6 +39,8 @@
+ #include "third_party/blink/renderer/core/editing/position.h"
  #include "third_party/blink/renderer/core/editing/visible_position.h"
  #include "third_party/blink/renderer/core/editing/visible_units.h"
++#include "third_party/blink/renderer/core/editing/frame_selection.h"
++#include "third_party/blink/renderer/core/frame/local_frame.h"
  #include "third_party/blink/renderer/core/frame/local_frame_view.h"
-+#include "third_party/blink/renderer/core/frame/settings.h"
  #include "third_party/blink/renderer/core/frame/web_feature.h"
  #include "third_party/blink/renderer/core/html/forms/html_input_element.h"
- #include "third_party/blink/renderer/core/html/forms/html_legend_element.h"
-@@ -392,7 +393,11 @@ void TextIteratorAlgorithm<Strategy>::Advance() {
+@@ -392,7 +394,11 @@ void TextIteratorAlgorithm<Strategy>::Advance() {
  
        // Handle the current node according to its type.
        if (iteration_progress_ < kHandledNode) {
 -        if (!SkipsUnselectableContent() || layout_object->IsSelectable()) {
 +        const bool force_unlocked =
-+            node_->GetDocument().GetSettings() &&
-+            node_->GetDocument().GetSettings()->GetForceTextSelectionUnlocked();
++            node_->GetDocument().GetFrame() &&
++            node_->GetDocument().GetFrame()->Selection().IsForceTextSelectionActive();
 +        if (!SkipsUnselectableContent() || layout_object->IsSelectable() ||
 +            force_unlocked) {
            auto* html_element = DynamicTo<HTMLElement>(*node_);
@@ -71,13 +135,23 @@ diff --git a/third_party/blink/renderer/core/editing/selection_controller.cc b/t
 index e131df5fed5..ec96af17b30 100644
 --- a/third_party/blink/renderer/core/editing/selection_controller.cc
 +++ b/third_party/blink/renderer/core/editing/selection_controller.cc
-@@ -660,7 +660,13 @@ WebInputEventResult SelectionController::UpdateSelectionForMouseDrag(
+@@ -162,6 +162,10 @@ void MarkSelectionEndpointsForRepaint(const SelectionInFlatTree& selection) {
+ }
+ 
+ bool IsNonSelectable(const Node* node) {
++  if (node && node->GetDocument().GetFrame() &&
++      node->GetDocument().GetFrame()->Selection().IsForceTextSelectionActive()) {
++    return false;
++  }
+   LayoutObject* layout_object = node ? node->GetLayoutObject() : nullptr;
+   return layout_object && !layout_object->IsSelectable();
+ }
+@@ -660,7 +664,12 @@ WebInputEventResult SelectionController::UpdateSelectionForMouseDrag(
    // done in handleMousePressEvent, but not if the mouse press was on an
    // existing selection.
  
 +  const bool force_unlocked =
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked()) ||
++      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
 +
    if (selection_state_ == SelectionState::kHaveNotStartedSelection &&
@@ -85,14 +159,13 @@ index e131df5fed5..ec96af17b30 100644
        DispatchSelectStart(target) != DispatchEventResult::kNotCanceled) {
      return WebInputEventResult::kHandledApplication;
    }
-@@ -730,13 +736,19 @@ bool SelectionController::UpdateSelectionForMouseDownDispatchingSelectStart(
+@@ -730,13 +739,18 @@ bool SelectionController::UpdateSelectionForMouseDownDispatchingSelectStart(
        return false;
      }
    }
 -  if (target_node && target_node->GetLayoutObject() &&
 +  const bool force_unlocked =
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked()) ||
++      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
 +
 +  if (!force_unlocked && target_node && target_node->GetLayoutObject() &&
@@ -107,13 +180,12 @@ index e131df5fed5..ec96af17b30 100644
        return false;
    }
  
-@@ -774,8 +786,13 @@ bool SelectionController::SelectClosestWordFromHitTestResult(
+@@ -774,8 +788,12 @@ bool SelectionController::SelectClosestWordFromHitTestResult(
      SelectInputEventType select_input_event_type) {
    Node* const inner_node = result.InnerPossiblyPseudoNode();
  
 +  const bool force_unlocked =
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked()) ||
++      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
 +
    if (!inner_node || !inner_node->GetLayoutObject() ||
@@ -122,17 +194,35 @@ index e131df5fed5..ec96af17b30 100644
      return false;
  
    // Special-case image local offset to always be zero, to avoid triggering
-@@ -1173,9 +1190,14 @@ bool SelectionController::HandleMousePressEvent(
+@@ -1171,11 +1189,32 @@ bool SelectionController::HandleMousePressEvent(
+     const MouseEventWithHitTestResults& event) {
+   TRACE_EVENT0("blink", "SelectionController::handleMousePressEvent");
  
++  const bool alt_pressed =
++      (event.Event().GetModifiers() & WebInputEvent::Modifiers::kAltKey) != 0;
++  if (event.Event().button == WebPointerProperties::Button::kLeft) {
++    if (alt_pressed) {
++      frame_->Selection().SetAltForceSelectionActive(true);
++    } else if (!IsExtendingSelection(event)) {
++      bool click_in_selection = false;
++      if (LocalFrameView* view = frame_->View()) {
++        const PhysicalOffset v_point(view->ConvertFromRootFrame(
++            gfx::ToFlooredPoint(event.Event().PositionInRootFrame())));
++        click_in_selection = Selection().Contains(v_point);
++      }
++      if (!click_in_selection) {
++        frame_->Selection().SetAltForceSelectionActive(false);
++      }
++    }
++  }
++
    // If we got the event back, that must mean it wasn't prevented,
    // so it's allowed to start a drag or selection if it wasn't in a scrollbar.
 -  mouse_down_may_start_select_ = (CanMouseDownStartSelect(event.InnerNode()) ||
 -                                  IsSelectionOverLink(event)) &&
 -                                 !event.GetScrollbar();
 +  const bool force_unlocked =
-+      (event.Event().GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked());
++      alt_pressed || frame_->Selection().IsForceTextSelectionActive();
 +  mouse_down_may_start_select_ =
 +      (force_unlocked || CanMouseDownStartSelect(event.InnerNode()) ||
 +       IsSelectionOverLink(event)) &&
@@ -140,13 +230,12 @@ index e131df5fed5..ec96af17b30 100644
    // Don't start selection when clicking an activation-behavior pseudo-element
    // (e.g. ::scroll-marker, ::interest-button). These act as interactive
    // controls and clearing the selection on mousedown already happens in
-@@ -1216,8 +1238,17 @@ WebInputEventResult SelectionController::HandleMouseDraggedEvent(
+@@ -1216,8 +1255,16 @@ WebInputEventResult SelectionController::HandleMouseDraggedEvent(
  
    if (!Selection().IsAvailable())
      return WebInputEventResult::kNotHandled;
 +  const bool force_unlocked =
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked()) ||
++      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
    if (selection_state_ != SelectionState::kExtendedSelection) {
 -    HitTestRequest request(HitTestRequest::kReadOnly | HitTestRequest::kActive);
@@ -159,15 +248,14 @@ index e131df5fed5..ec96af17b30 100644
      HitTestLocation location(mouse_down_pos);
      HitTestResult result(request, location);
      frame_->GetDocument()->GetLayoutView()->HitTest(location, result);
-@@ -1238,8 +1269,17 @@ void SelectionController::UpdateSelectionForMouseDrag(
+@@ -1238,8 +1285,16 @@ void SelectionController::UpdateSelectionForMouseDrag(
    if (!layout_view)
      return;
  
 -  HitTestRequest request(HitTestRequest::kReadOnly | HitTestRequest::kActive |
 -                         HitTestRequest::kMove);
 +  const bool force_unlocked =
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked()) ||
++      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
 +  HitTestRequest::HitTestRequestType hit_type =
 +      HitTestRequest::kReadOnly | HitTestRequest::kActive |
@@ -179,25 +267,90 @@ index e131df5fed5..ec96af17b30 100644
    HitTestLocation location(
        view->ConvertFromRootFrame(last_known_mouse_position_in_root_frame));
    HitTestResult result(request, location);
+diff --git a/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc b/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
+index 55667788990..66778899001 100644
+--- a/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
++++ b/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
+@@ -42,6 +42,8 @@
+ #include "third_party/blink/renderer/core/editing/visible_selection.h"
+ #include "third_party/blink/renderer/core/editing/visible_units.h"
+ #include "third_party/blink/renderer/core/execution_context/execution_context.h"
++#include "third_party/blink/renderer/core/editing/frame_selection.h"
++#include "third_party/blink/renderer/core/frame/local_frame.h"
+ #include "third_party/blink/renderer/core/html/forms/html_text_area_element.h"
+ #include "third_party/blink/renderer/core/html/html_body_element.h"
+ #include "third_party/blink/renderer/core/html/html_dlist_element.h"
+@@ -478,7 +480,11 @@ bool StyledMarkupTraverser<Strategy>::Traverse(
+         continue;
+       }
+       bool should_skip_unselectable_node = false;
+-      if (ShouldSkipUnselectableContent() && n->GetLayoutObject() &&
++      const bool force_unlocked =
++          n->GetDocument().GetFrame() &&
++          n->GetDocument().GetFrame()->Selection().IsForceTextSelectionActive();
++      if (!force_unlocked && ShouldSkipUnselectableContent() &&
++          n->GetLayoutObject() &&
+           !n->GetLayoutObject()->IsSelectable()) {
+         should_skip_unselectable_node = !IsSelectableOrHasSelectableDescendants(
+             *n, has_selectable_descendants);
+diff --git a/third_party/blink/renderer/core/editing/visible_units.cc b/third_party/blink/renderer/core/editing/visible_units.cc
+index 77889900112..88990011223 100644
+--- a/third_party/blink/renderer/core/editing/visible_units.cc
++++ b/third_party/blink/renderer/core/editing/visible_units.cc
+@@ -1089,6 +1089,10 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+   if (DisplayLockUtilities::LockedAncestorPreventingPaint(*layout_object))
+     return false;
+ 
++  const LocalFrame* frame = anchor_node->GetDocument().GetFrame();
++  const bool force_unlocked =
++      frame && frame->Selection().IsForceTextSelectionActive();
++
+   if (layout_object->IsBR()) {
+     // TODO(leviw) The condition should be
+     // anchor_type_ == PositionAnchorType::kBeforeAnchor, but for now we
+@@ -1099,11 +1103,12 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+       return false;
+     const Node* parent = Strategy::Parent(*anchor_node);
+     return parent->GetLayoutObject() &&
+-           parent->GetLayoutObject()->IsSelectable();
++           (force_unlocked || parent->GetLayoutObject()->IsSelectable());
+   }
+ 
+   if (layout_object->IsText())
+-    return layout_object->IsSelectable() && InRenderedText(position);
++    return (force_unlocked || layout_object->IsSelectable()) &&
++           InRenderedText(position);
+ 
+   if (layout_object->IsSVG()) {
+     // We don't consider SVG elements are contenteditable except for
+@@ -1119,14 +1124,14 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+       return false;
+     const Node* parent = Strategy::Parent(*anchor_node);
+     return parent->GetLayoutObject() &&
+-           parent->GetLayoutObject()->IsSelectable();
++           (force_unlocked || parent->GetLayoutObject()->IsSelectable());
+   }
+ 
+   if (anchor_node->GetDocument().documentElement() == anchor_node ||
+       anchor_node->IsDocumentNode())
+     return false;
+ 
+-  if (!layout_object->IsSelectable())
++  if (!force_unlocked && !layout_object->IsSelectable())
+     return false;
+ 
+   if (layout_object->IsLayoutBlockFlow() || layout_object->IsFlexibleBox() ||
 diff --git a/third_party/blink/renderer/core/highlight/highlight_style_utils.cc b/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
 index fe989abb75e..a0ebdb28541 100644
 --- a/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
 +++ b/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
-@@ -16,6 +16,7 @@
- #include "third_party/blink/renderer/core/dom/text.h"
- #include "third_party/blink/renderer/core/editing/frame_selection.h"
- #include "third_party/blink/renderer/core/frame/local_frame.h"
-+#include "third_party/blink/renderer/core/frame/settings.h"
- #include "third_party/blink/renderer/core/layout/layout_object.h"
- #include "third_party/blink/renderer/core/layout/layout_text.h"
- #include "third_party/blink/renderer/core/layout/layout_theme.h"
-@@ -365,8 +366,12 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
+@@ -365,8 +365,12 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
      bool is_read_back_allowed_rendering,
      SearchTextIsActiveMatch search_text_is_active_match,
      const AtomicString& pseudo_argument) {
 +  const bool force_unlocked =
-+      document.GetSettings() &&
-+      document.GetSettings()->GetForceTextSelectionUnlocked();
++      document.GetFrame() &&
++      document.GetFrame()->Selection().IsForceTextSelectionActive();
 +
    if (pseudo == kPseudoIdSelection) {
 -    if (node && !style.IsSelectable()) {
@@ -205,7 +358,7 @@ index fe989abb75e..a0ebdb28541 100644
        return Color::kTransparent;
      }
    }
-@@ -384,6 +389,10 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
+@@ -384,6 +388,10 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
        return result.BlendWithWhite();
      }
      if (result.IsFullyTransparent()) {
@@ -220,15 +373,14 @@ diff --git a/third_party/blink/renderer/core/input/event_handler.cc b/third_part
 index b87c4ea1247..40b5d362ad1 100644
 --- a/third_party/blink/renderer/core/input/event_handler.cc
 +++ b/third_party/blink/renderer/core/input/event_handler.cc
-@@ -871,7 +871,15 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
+@@ -871,7 +871,14 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
    if (!frame_->View())
      return WebInputEventResult::kNotHandled;
  
 -  HitTestRequest request(HitTestRequest::kActive);
 +  const bool force_unlocked =
 +      (mouse_event.GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked());
++      frame_->Selection().IsForceTextSelectionActive();
 +  HitTestRequest::HitTestRequestType hit_type = HitTestRequest::kActive;
 +  if (force_unlocked) {
 +    hit_type |= HitTestRequest::kIgnoreZeroOpacityObjects;
@@ -237,15 +389,21 @@ index b87c4ea1247..40b5d362ad1 100644
    // Save the document point we generate in case the window coordinate is
    // invalidated by what happens when we dispatch the event.
    PhysicalOffset document_point = frame_->View()->ConvertFromRootFrame(
-@@ -1008,14 +1016,18 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
+@@ -1008,14 +1015,22 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
    if (PassMousePressEventToScrollbar(mev))
      event_result = WebInputEventResult::kHandledSystem;
  
 -  if (event_result == WebInputEventResult::kNotHandled) {
 +  if (event_result == WebInputEventResult::kNotHandled || force_unlocked) {
      if (ShouldRefetchEventTarget(mev)) {
-       HitTestRequest read_only_request(HitTestRequest::kReadOnly |
-                                        HitTestRequest::kActive);
+-      HitTestRequest read_only_request(HitTestRequest::kReadOnly |
+-                                       HitTestRequest::kActive);
++      HitTestRequest::HitTestRequestType read_only_type =
++          HitTestRequest::kReadOnly | HitTestRequest::kActive;
++      if (force_unlocked) {
++        read_only_type |= HitTestRequest::kIgnoreZeroOpacityObjects;
++      }
++      HitTestRequest read_only_request(read_only_type);
        mev = frame_->GetDocument()->PerformMouseEventHitTest(
            read_only_request, document_point, mouse_event);
      }
@@ -258,14 +416,13 @@ index b87c4ea1247..40b5d362ad1 100644
    }
  
    if (mev.GetHitTestResult().InnerNode() &&
-@@ -1137,10 +1149,17 @@ WebInputEventResult EventHandler::HandleMouseMoveOrLeaveEvent(
+@@ -1137,10 +1152,16 @@ WebInputEventResult EventHandler::HandleMouseMoveOrLeaveEvent(
      return WebInputEventResult::kHandledSystem;
    }
  
 +  const bool force_unlocked =
 +      (mouse_event.GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked());
++      frame_->Selection().IsForceTextSelectionActive();
    HitTestRequest::HitTestRequestType hit_type = HitTestRequest::kMove;
    if (mouse_event_manager_->MousePressed()) {
      hit_type |= HitTestRequest::kActive;
@@ -276,14 +433,13 @@ index b87c4ea1247..40b5d362ad1 100644
  
    // Treat any mouse move events as readonly if the user is currently touching
    // the screen.
-@@ -1315,7 +1334,14 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
+@@ -1315,7 +1336,13 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
  
    // Mouse events simulated from touch should not hit-test again.
    DCHECK(!mouse_event.FromTouch());
 +  const bool force_unlocked =
 +      (mouse_event.GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked());
++      frame_->Selection().IsForceTextSelectionActive();
    HitTestRequest::HitTestRequestType hit_type = HitTestRequest::kRelease;
 +  if (force_unlocked) {
 +    hit_type |= HitTestRequest::kIgnoreZeroOpacityObjects;
@@ -291,16 +447,13 @@ index b87c4ea1247..40b5d362ad1 100644
    HitTestRequest request(hit_type);
    MouseEventWithHitTestResults mev = GetMouseEventTarget(request, mouse_event);
    LocalFrame* subframe = event_handling_util::GetTargetSubframe(mev);
-@@ -1329,11 +1355,16 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
+@@ -1329,11 +1356,13 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
                                                              *frame_)) {
      event_result = WebInputEventResult::kHandledSuppressed;
    } else {
 +    const bool skip_click =
 +        GetSelectionController().HasExtendedSelection() &&
-+        (IsSelectionOverLink(mev) ||
-+         (mouse_event.GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+         (frame_->GetSettings() &&
-+          frame_->GetSettings()->GetForceTextSelectionUnlocked()));
++        (IsSelectionOverLink(mev) || force_unlocked);
      event_result = DispatchMousePointerEvent(
          WebInputEvent::Type::kPointerUp, mev.InnerPossiblyPseudoElement(),
          mev.Event(), Vector<WebMouseEvent>(), Vector<WebMouseEvent>(),
@@ -314,15 +467,14 @@ diff --git a/third_party/blink/renderer/core/input/mouse_event_manager.cc b/thir
 index db8237277b2..5330ec27771 100644
 --- a/third_party/blink/renderer/core/input/mouse_event_manager.cc
 +++ b/third_party/blink/renderer/core/input/mouse_event_manager.cc
-@@ -799,7 +799,15 @@ DragHandlingResult MouseEventManager::HandleDragDropIfPossible(
+@@ -799,7 +799,14 @@ DragHandlingResult MouseEventManager::HandleDragDropIfPossible(
        modifiers | WebInputEvent::Modifiers::kLeftButtonDown |
            WebInputEvent::Modifiers::kIsCompatibilityEventForTouch,
        base::TimeTicks::Now(), pointer_id);
 -  HitTestRequest request(HitTestRequest::kReadOnly);
 +  const bool force_unlocked =
 +      (gesture_event.GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+      (frame_->GetSettings() &&
-+       frame_->GetSettings()->GetForceTextSelectionUnlocked());
++      frame_->Selection().IsForceTextSelectionActive();
 +  HitTestRequest::HitTestRequestType hit_type = HitTestRequest::kReadOnly;
 +  if (force_unlocked) {
 +    hit_type |= HitTestRequest::kIgnoreZeroOpacityObjects;
@@ -331,15 +483,14 @@ index db8237277b2..5330ec27771 100644
    MouseEventWithHitTestResults mev =
        event_handling_util::PerformMouseEventHitTest(frame_, request,
                                                      mouse_drag_event);
-@@ -939,7 +947,15 @@ DragHandlingResult MouseEventManager::HandleDrag(
+@@ -939,7 +946,14 @@ DragHandlingResult MouseEventManager::HandleDrag(
    }
  
    if (mouse_down_may_start_drag_) {
 -    HitTestRequest request(HitTestRequest::kReadOnly);
 +    const bool force_unlocked =
 +        (event.Event().GetModifiers() & WebInputEvent::Modifiers::kAltKey) ||
-+        (frame_->GetSettings() &&
-+         frame_->GetSettings()->GetForceTextSelectionUnlocked());
++        frame_->Selection().IsForceTextSelectionActive();
 +    HitTestRequest::HitTestRequestType hit_type = HitTestRequest::kReadOnly;
 +    if (force_unlocked) {
 +      hit_type |= HitTestRequest::kIgnoreZeroOpacityObjects;

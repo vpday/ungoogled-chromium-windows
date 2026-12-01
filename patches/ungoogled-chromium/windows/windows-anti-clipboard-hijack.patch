@@ -10,6 +10,70 @@ index f526d4df2d5..b45f1b1df19 100644
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
+@@ -403,6 +404,7 @@
+ #define IDC_CONTENT_CONTEXT_GLIC_SMART_SUGGESTION 50235
+ // Context menu item for Indigo (Try it on)
+ #define IDC_CONTENT_CONTEXT_INDIGO 50240
++#define IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION 50241
+ // Context menu items in the bookmark bar
+ #define IDC_BOOKMARK_BAR_OPEN_ALL 51000
+ #define IDC_BOOKMARK_BAR_OPEN_ALL_NEW_WINDOW 51001
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index 1a2b3c4d5e6..2b3c4d5e6f7 100644
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+@@ -766,6 +766,10 @@ int CollapseCommandsForUMA(int id) {
+   DCHECK(!RenderViewContextMenu::IsContentCustomCommandId(id));
+   DCHECK(!ContextMenuMatcher::IsExtensionsCustomCommandId(id));
+ 
++  if (id == IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION) {
++    return IDC_CONTENT_CONTEXT_COPY;
++  }
++
+   if (id >= IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_FIRST &&
+       id <= IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_LAST) {
+     return IDC_CONTENT_CONTEXT_PROTOCOL_HANDLER_FIRST;
+@@ -1922,6 +1926,8 @@ void RenderViewContextMenu::AppendDeveloperItems() {
+     }
+   }
+ 
++  menu_model_.AddCheckItem(IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION,
++                           u"Force Text Selection");
+   menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_INSPECTELEMENT,
+                                   IDS_CONTENT_CONTEXT_INSPECTELEMENT);
+ }
+@@ -3585,6 +3591,9 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+     case IDC_CONTENT_CONTEXT_VIEWFRAMESOURCE:
+       return IsViewSourceEnabled();
+ 
++    case IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION:
++      return embedder_web_contents_ != nullptr;
++
+     case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
+     case IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE:
+     case IDC_CONTENT_CONTEXT_INSPECTELEMENT_WITH_DEVTOOLS:
+@@ -3838,6 +3847,10 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
+     return (params_.media_flags & ContextMenuData::kMediaPictureInPicture) != 0;
+   }
+ 
++  if (id == IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION) {
++    return chrome::IsForceTextSelectionEnabled(embedder_web_contents_);
++  }
++
+   if (id == IDC_CONTENT_CONTEXT_EMOJI || id == IDC_CONTENT_CONTEXT_GLIC) {
+     return false;
+   }
+@@ -4274,6 +4287,10 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+       }
+       break;
+ 
++    case IDC_CONTENT_CONTEXT_FORCE_TEXT_SELECTION:
++      chrome::ToggleForceTextSelectionForWebContents(embedder_web_contents_);
++      break;
++
+     case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
+       ExecInspectElement();
+       break;
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
 index f074c958b05..e2af01d5dce 100644
 --- a/chrome/browser/ui/accelerator_table.cc
@@ -23,6 +87,14 @@ index f074c958b05..e2af01d5dce 100644
  #endif
      {ui::VKEY_ESCAPE, ui::EF_NONE, IDC_CLOSE_FIND_OR_STOP},
  
+@@ -357,6 +359,7 @@ constexpr int kReservedCommandIds[] = {
+     IDC_CYCLE_TO_NEXT_TAB,
+     IDC_CYCLE_TO_PREV_TAB,
+     IDC_EXIT,
++    IDC_FORCE_TEXT_SELECTION_TOGGLE,
+ #if BUILDFLAG(IS_ANDROID)
+     // On Android, pane navigation (F6 / Shift+F6) is also reserved so web
+     // pages cannot trap keyboard focus.
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
 index e12e43ef640..a98057e19e7 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
@@ -59,13 +131,16 @@ index 224dc66bf63..fc06281fbcb 100644
  
  #include <algorithm>
  #include <memory>
-@@ -3021,6 +3024,24 @@ bool CanToggleCaretBrowsing(BrowserWindowInterface* browser) {
+@@ -3021,6 +3024,34 @@ bool CanToggleCaretBrowsing(BrowserWindowInterface* browser) {
  #endif  // BUILDFLAG(IS_MAC)
  }
  
-+void ToggleForceTextSelection(BrowserWindowInterface* browser) {
-+  content::WebContents* web_contents =
-+      browser->GetTabStripModel()->GetActiveWebContents();
++bool IsForceTextSelectionEnabled(content::WebContents* web_contents) {
++  return web_contents &&
++         web_contents->GetOrCreateWebPreferences().force_text_selection_unlocked;
++}
++
++void ToggleForceTextSelectionForWebContents(content::WebContents* web_contents) {
 +  if (!web_contents)
 +    return;
 +  blink::web_pref::WebPreferences prefs =
@@ -81,6 +156,13 @@ index 224dc66bf63..fc06281fbcb 100644
 +  }
 +}
 +
++void ToggleForceTextSelection(BrowserWindowInterface* browser) {
++  if (!browser)
++    return;
++  ToggleForceTextSelectionForWebContents(
++      browser->GetTabStripModel()->GetActiveWebContents());
++}
++
  void ToggleCaretBrowsing(BrowserWindowInterface* browser) {
    if (!CanToggleCaretBrowsing(browser)) {
      return;
@@ -88,10 +170,12 @@ diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_co
 index cd5696602ed..92d4427d418 100644
 --- a/chrome/browser/ui/browser_commands.h
 +++ b/chrome/browser/ui/browser_commands.h
-@@ -378,6 +378,7 @@ BrowserWindowInterface* OpenInChrome(
+@@ -378,6 +378,9 @@ BrowserWindowInterface* OpenInChrome(
  bool CanViewSource(BrowserWindowInterface* browser);
  bool CanToggleCaretBrowsing(BrowserWindowInterface* browser);
  void ToggleCaretBrowsing(BrowserWindowInterface* browser);
++bool IsForceTextSelectionEnabled(content::WebContents* web_contents);
++void ToggleForceTextSelectionForWebContents(content::WebContents* web_contents);
 +void ToggleForceTextSelection(BrowserWindowInterface* browser);
  void PromptToNameWindow(BrowserWindowInterface* browser);
  #if BUILDFLAG(IS_CHROMEOS)
