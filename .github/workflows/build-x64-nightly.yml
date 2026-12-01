@@ -1,0 +1,72 @@
+name: build-x64-nightly
+on:
+  push:
+    tags:
+      - 'nightly'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: build-x64-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      target: x64
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download x64 package
+        uses: actions/download-artifact@v8
+        with:
+          name: chromium
+          path: artifacts/x64
+
+      - name: Clear previous nightly assets
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const tag = 'nightly';
+            let release;
+            try {
+              const { data } = await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag,
+              });
+              release = data;
+            } catch (error) {
+              if (error.status === 404) {
+                core.info(`No existing release for tag ${tag}; skipping asset cleanup.`);
+                return;
+              }
+              throw error;
+            }
+
+            for (const asset of release.assets) {
+              core.info(`Deleting stale asset ${asset.name} (${asset.id}) from ${tag} release`);
+              await github.rest.repos.deleteReleaseAsset({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                asset_id: asset.id,
+              });
+            }
+
+      - name: Publish nightly release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: nightly
+          prerelease: true
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            artifacts/**/ungoogled-chromium*
