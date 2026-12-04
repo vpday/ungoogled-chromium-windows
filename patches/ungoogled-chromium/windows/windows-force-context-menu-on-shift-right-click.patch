@@ -1,8 +1,8 @@
 --- a/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
-@@ -67,10 +67,67 @@
- #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
+@@ -69,10 +69,67 @@
  #include "third_party/blink/renderer/platform/keyboard_codes.h"
+ #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "ui/events/keycodes/dom/keycode_converter.h"
 +#include "third_party/blink/renderer/core/dom/document.h"
 +#include "third_party/blink/renderer/core/dom/events/event_target.h"
@@ -68,7 +68,7 @@
  // Returns the activation target for an activation event dispatched to `node`.
  // https://dom.spec.whatwg.org/#concept-event-dispatch
  Node* FindActivationTarget(Node& node, Event& event) {
-@@ -465,7 +522,7 @@ inline void EventDispatcher::DispatchEventPostProcess(
+@@ -467,7 +524,7 @@
    // Call default event handlers. While the DOM does have a concept of
    // preventing default handling, the detail of which handlers are called is an
    // internal implementation detail and not part of the DOM.

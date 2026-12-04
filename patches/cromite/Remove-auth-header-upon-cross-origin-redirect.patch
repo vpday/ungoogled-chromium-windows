@@ -20,5 +20,5 @@
 +    removed_headers.push_back(net::HttpRequestHeaders::kAuthorization);
 +  }
  
-   response_->redirect_info = net::RedirectInfo();
+   response_->redirect_info.reset();
    *context_for_redirect_ = nullptr;

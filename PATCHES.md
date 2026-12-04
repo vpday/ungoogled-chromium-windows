@@ -58,7 +58,6 @@
 - `defer-permission-prompts-to-load.patch`: Defers permission prompts until pages finish loading to prevent clickjacking and accidental authorizations.
 - `content-browser-background_fetch-background_fetch_delegate_proxy.cc.patch`: Blocks Background Fetch API requests in Off-the-Record (Incognito) sessions to prevent first-party and cross-site cookie leakage.
 - `components-password_manager-core-browser-password_form_filling.cc.patch`: Requires explicit user interaction (click or focus) before autofilling saved passwords to prevent hidden forms from harvesting credentials.
-- `components-policy-core-common-cloud-cloud_policy_util.cc.patch`: Bypasses synchronous WLAN API queries in `GetNetworkName()` on Windows 11 24H2+ to prevent thread hangs and block Wi-Fi SSID reporting.
 - `chrome-browser-external_protocol-external_protocol_handler.cc.patch`: Removes special privilege bypass for `mailto:` protocol to require user confirmation before launching external mail handlers.
 - `components-privacy_sandbox-privacy_sandbox_features.cc.patch`: Disables Privacy Sandbox attestations check and enforcement.
 - `services-device-public-cpp-device_features.cc.patch`: Enables the Allow/Ask/Block three-state permission model for Generic Sensors.
