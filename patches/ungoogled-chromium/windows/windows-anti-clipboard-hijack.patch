@@ -374,6 +374,29 @@
      frame.GetSystemClipboard()->CommitWrite();
    }
  
+--- a/third_party/blink/renderer/core/exported/web_settings_impl.cc
++++ b/third_party/blink/renderer/core/exported/web_settings_impl.cc
+@@ -835,6 +835,10 @@
+ void WebSettingsImpl::SetXSLTDeprecationBannerSuppressed(bool suppressed) {
+   settings_->SetXSLTDeprecationBannerSuppressed(suppressed);
+ }
++
++void WebSettingsImpl::SetForceTextSelectionUnlocked(bool unlocked) {
++  settings_->SetForceTextSelectionUnlocked(unlocked);
++}
+ 
+ void WebSettingsImpl::SetAcceleratedCompositingEnabled(bool enabled) {
+   settings_->SetAcceleratedCompositingEnabled(enabled);
+--- a/third_party/blink/renderer/core/exported/web_settings_impl.h
++++ b/third_party/blink/renderer/core/exported/web_settings_impl.h
+@@ -289,6 +289,7 @@
+   void SetWebAppCustomManifestUrl(const String&);
+   void SetWindowShowState(ui::mojom::blink::WindowShowState);
+   void SetXSLTDeprecationBannerSuppressed(bool);
++  void SetForceTextSelectionUnlocked(bool);
+ 
+  private:
+   raw_ptr<Settings, UnprotectedInRelease | DanglingUntriaged> settings_;
 --- a/third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.cc
 @@ -2053,6 +2053,8 @@ void WebView::ApplyWebPreferences(const
