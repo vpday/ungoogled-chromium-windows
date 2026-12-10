@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -5639,7 +5639,8 @@
+@@ -5741,7 +5741,8 @@
      {
        name: "RTCDiagnosticLogging",
        origin_trial_feature_name: "RTCDiagnosticLogging",
@@ -10,7 +10,7 @@
      },
      {
        name: "RTCEncodedAudioFrameConstructor",
-@@ -5688,7 +5689,7 @@
+@@ -5790,7 +5791,7 @@
      {
        name: "RTCLegacyDiagnosticLogging",
        origin_trial_feature_name: "RTCDiagnosticLogging",

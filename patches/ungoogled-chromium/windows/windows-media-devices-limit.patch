@@ -11,7 +11,7 @@
  #include "base/feature_list.h"
  #include "base/metrics/histogram_functions.h"
  #include "base/notreached.h"
-@@ -1497,6 +1500,60 @@ void MediaDevices::DevicesEnumerated(
+@@ -1495,6 +1499,60 @@ void MediaDevices::DevicesEnumerated(
      }
    }
  

@@ -1,6 +1,6 @@
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -507,6 +507,10 @@
+@@ -505,6 +505,10 @@
  #define IDC_DEBUG_PRINT_LAYER_HIERARCHY 52514
  // Please leave a gap here for new debug commands.
  
@@ -13,7 +13,7 @@
  // Autofill context menu commands
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-@@ -431,6 +431,7 @@
+@@ -459,6 +459,7 @@ class RenderViewContextMenu
    void ExecSaveVideoFrameAs();
    void ExecCopyVideoFrame();
    void ExecSearchForVideoFrame(int event_flags, bool is_lens_query);
@@ -21,20 +21,20 @@
    void ExecLiveCaption();
    void ExecRotateCW();
    void ExecRotateCCW();
-@@ -566,6 +567,10 @@
-   std::unique_ptr<AccessibilityLabelsMenuObserver>
+@@ -607,6 +608,10 @@ class RenderViewContextMenu
        accessibility_labels_menu_observer_;
    ui::SimpleMenuModel accessibility_labels_submenu_model_;
-+
+ 
 +  // Search engines sub-menu handling and stored URLs.
 +  ui::SimpleMenuModel search_engines_submenu_model_;
 +  std::vector<GURL> search_engine_urls_;
- 
++
  #if !BUILDFLAG(IS_MAC)
    // An observer that handles the submenu for showing spelling options. This
+   // submenu lets users select the spelling language, for example.
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -421,6 +421,10 @@
+@@ -439,6 +439,10 @@ constexpr int kMaxOpenLinkInProfileItems
  constexpr int IDC_OPEN_LINK_IN_PROFILE_LAST =
      IDC_OPEN_LINK_IN_PROFILE_FIRST + kMaxOpenLinkInProfileItems - 1;
  
@@ -45,7 +45,7 @@
  constexpr int kMaxSpellingSuggestionsLimit = 5;
  constexpr int IDC_SPELLCHECK_SUGGESTION_LAST =
      IDC_SPELLCHECK_SUGGESTION_0 + kMaxSpellingSuggestionsLimit - 1;
-@@ -758,6 +762,12 @@
+@@ -811,6 +815,12 @@ int CollapseCommandsForUMA(int id) {
      return IDC_OPEN_LINK_IN_PROFILE_FIRST;
    }
  
@@ -58,7 +58,7 @@
    return id;
  }
  
-@@ -1140,6 +1146,7 @@ RenderViewContextMenu::RenderViewContext
+@@ -1160,6 +1170,7 @@ RenderViewContextMenu::RenderViewContext
        contextual_tasks_submenu_model_(this),
        video_frame_submenu_model_(this),
        accessibility_labels_submenu_model_(this),
@@ -66,32 +66,24 @@
        embedder_web_contents_(GetWebContentsToUse(&render_frame_host)),
        autofill_context_menu_manager_(this, &menu_model_),
        is_paste_enabled_(is_paste_enabled),
-@@ -3002,40 +3013,185 @@ void RenderViewContextMenu::AppendSearch
+@@ -2988,9 +2999,14 @@ void RenderViewContextMenu::AppendSearch
+   EscapeAmpersands(&printable_selection_text);
+ 
    if (AutocompleteMatch::IsSearchType(match.type)) {
--    const TemplateURL* const default_provider =
--        TemplateURLServiceFactory::GetForProfile(GetProfile())
--            ->GetDefaultSearchProvider();
 +    TemplateURLService* const template_url_service =
 +        TemplateURLServiceFactory::GetForProfile(GetProfile());
 +    if (!template_url_service) {
 +      return;
 +    }
 +
-+    const TemplateURL* const default_provider =
+     const TemplateURL* const default_provider =
+-        TemplateURLServiceFactory::GetForProfile(GetProfile())
+-            ->GetDefaultSearchProvider();
 +        template_url_service->GetDefaultSearchProvider();
      if (!default_provider) {
        return;
      }
- 
-     if (!params_.properties.contains(
-             prefs::kDefaultSearchProviderContextMenuAccessAllowed)) {
-       return;
-     }
- 
-     // When the Lens text selection entrypoint flag is enabled, checking for the
-     // availability of Lens requires the browser, so hide the menu item if the
-     // flag is enabled and there is no browser (e.g. when selecting in the side
-     // panel). However, show the menu item in print preview.
+@@ -3007,23 +3023,163 @@ void RenderViewContextMenu::AppendSearch
      if (!lens::features::
              IsLensOverlayTextSelectionContextMenuEntrypointEnabled() ||
          GetBrowser() || IsPrintPreviewContent(current_url_)) {
@@ -106,17 +98,15 @@
 -          kSearchForTextItem);
 -      if (features::IsMenuSimplificationEnabled()) {
 -        menu_model_.SetIconForCommandId(
--            IDC_CONTENT_CONTEXT_SEARCHWEBFOR,
++      if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
++              "enable-multiple-search-engines-context-menu")) {
++        menu_model_.AddItem(
+             IDC_CONTENT_CONTEXT_SEARCHWEBFOR,
 -            ui::ImageModel::FromVectorIcon(
 -                features::IsRoundedIconsEnabled()
 -                    ? vector_icons::kSearchIcon
 -                    : vector_icons::kSearchChromeRefreshOldIcon,
 -                ui::kColorMenuIcon, kTabMenuIconSize));
--      }
-+      if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
-+              "enable-multiple-search-engines-context-menu")) {
-+        menu_model_.AddItem(
-+            IDC_CONTENT_CONTEXT_SEARCHWEBFOR,
 +            l10n_util::GetStringFUTF16(IDS_CONTENT_CONTEXT_SEARCHWEBFOR,
 +                                       default_provider->short_name(),
 +                                       printable_selection_text));
@@ -270,10 +260,10 @@
 +                &search_engines_submenu_model_);
 +          }
 +        }
-+      }
+       }
      }
    } else {
-@@ -3436,6 +3586,16 @@
+@@ -3518,6 +3674,16 @@ bool RenderViewContextMenu::IsCommandIdE
    bool isolated_mode_enabled =
        enterprise_isolated_mode::IsolatedModeReplacesIncognito(GetProfile());
  
@@ -290,7 +280,7 @@
    switch (id) {
      case IDC_BACK:
        return embedder_web_contents_->GetController().CanGoBack();
-@@ -3600,6 +3760,9 @@
+@@ -3683,6 +3849,9 @@ bool RenderViewContextMenu::IsCommandIdE
        return navigation_allowed &&
               IsOpenLinkAllowedByDlp(selection_navigation_url_);
  
@@ -300,7 +290,7 @@
      case IDC_CONTENT_CONTEXT_GOTOURL:
        return navigation_allowed &&
               IsOpenLinkAllowedByDlp(selection_navigation_url_);
-@@ -3800,6 +3963,15 @@
+@@ -3888,6 +4057,15 @@ void RenderViewContextMenu::ExecuteComma
      return;
    }
  
@@ -315,13 +305,13 @@
 +
    switch (id) {
      case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB: {
-       WindowOpenDisposition new_tab_disposition =
-@@ -4406,54 +4412,12 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+       ui::mojom::WindowOpenDisposition new_tab_disposition =
+@@ -4305,54 +4483,12 @@ void RenderViewContextMenu::ExecuteComma
        [[fallthrough]];
      }
      case IDC_CONTENT_CONTEXT_SEARCHWEBFORNEWTAB: {
 -      auto disposition = ui::DispositionFromEventFlags(
--          event_flags, WindowOpenDisposition::kNewForegroundTab);
+-          event_flags, ui::mojom::WindowOpenDisposition::kNewForegroundTab);
 -
 -      GURL navigation_url = selection_navigation_url_;
 -      if (google_util::IsGoogleSearchUrl(navigation_url)) {
@@ -374,15 +364,15 @@
 +      break;
      case IDC_CONTENT_CONTEXT_GOTOURL: {
        auto disposition = ui::DispositionFromEventFlags(
-           event_flags, WindowOpenDisposition::kNewForegroundTab);
-@@ -5646,6 +5646,55 @@
+           event_flags, ui::mojom::WindowOpenDisposition::kNewForegroundTab);
+@@ -5593,6 +5729,55 @@ void RenderViewContextMenu::ExecCopyVide
  #endif
  }
  
 +void RenderViewContextMenu::ExecSearchForURL(GURL navigation_url,
 +                                             int event_flags) {
 +  auto disposition = ui::DispositionFromEventFlags(
-+      event_flags, WindowOpenDisposition::kNewForegroundTab);
++      event_flags, ui::mojom::WindowOpenDisposition::kNewForegroundTab);
 +
 +  if (google_util::IsGoogleSearchUrl(navigation_url)) {
 +    navigation_url = net::AppendOrReplaceQueryParameter(

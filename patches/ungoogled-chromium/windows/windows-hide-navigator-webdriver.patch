@@ -1,6 +1,6 @@
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
-@@ -27,6 +27,7 @@
+@@ -27,6 +27,7 @@ const char kSpoofWebGLRenderer[] = "rend
  const char kSpoofWebGLVendor[] = "vendor";
  const base::FeatureParam<std::string> kSpoofWebGLRendererParam{&kSpoofWebGLInfo, kSpoofWebGLRenderer, " "};
  const base::FeatureParam<std::string> kSpoofWebGLVendorParam{&kSpoofWebGLInfo, kSpoofWebGLVendor, " "};
@@ -10,7 +10,7 @@
  // Feature definitions and associated constants (feature params, et cetera)
 --- a/third_party/blink/public/common/features.h
 +++ b/third_party/blink/public/common/features.h
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ BLINK_COMMON_EXPORT extern const char kS
  BLINK_COMMON_EXPORT extern const char kSpoofWebGLVendor[];
  BLINK_COMMON_EXPORT extern const base::FeatureParam<std::string> kSpoofWebGLRendererParam;
  BLINK_COMMON_EXPORT extern const base::FeatureParam<std::string> kSpoofWebGLVendorParam;
@@ -29,7 +29,7 @@
  #include "third_party/blink/renderer/bindings/core/v8/script_controller.h"
  #include "third_party/blink/renderer/core/dom/document.h"
  #include "third_party/blink/renderer/core/execution_context/navigator_base.h"
-@@ -98,6 +100,9 @@
+@@ -79,6 +81,9 @@ bool Navigator::cookieEnabled() const {
  }
  
  bool Navigator::webdriver() const {

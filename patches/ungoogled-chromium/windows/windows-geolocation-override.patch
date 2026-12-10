@@ -1,8 +1,6 @@
-diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 565bd580ba6..bb49b88977d 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -249,6 +249,10 @@
+@@ -253,6 +253,10 @@
  #include "chrome/common/webui_url_constants.h"
  #include "chrome/common/webui_url_utils.h"
  #include "chrome/installer/util/google_update_settings.h"
@@ -13,7 +11,7 @@ index 565bd580ba6..bb49b88977d 100644
  #include "components/actor/core/actor_features.h"
  #include "components/autofill/core/common/autofill_features.h"
  #include "components/autofill/core/common/autofill_switches.h"
-@@ -3154,6 +3158,16 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
+@@ -3169,6 +3173,16 @@ void ChromeContentBrowserClient::AppendE
  #endif
  
    if (process_type == switches::kRendererProcess) {
@@ -30,7 +28,7 @@ index 565bd580ba6..bb49b88977d 100644
      content::RenderProcessHost* process =
          content::RenderProcessHost::FromID(child_process_id);
      if (process) {
-@@ -3907,9 +3921,125 @@ std::string ChromeContentBrowserClient::GetGeolocationApiKey() {
+@@ -3915,9 +3929,125 @@ std::string ChromeContentBrowserClient::
  #endif
  }
  
@@ -156,11 +154,9 @@ index 565bd580ba6..bb49b88977d 100644
    return device::GeolocationSystemPermissionManager::GetInstance();
  }
  #endif
-diff --git a/chrome/browser/chrome_content_browser_client.h b/chrome/browser/chrome_content_browser_client.h
-index f363c71769f..4de7a9cfdce 100644
 --- a/chrome/browser/chrome_content_browser_client.h
 +++ b/chrome/browser/chrome_content_browser_client.h
-@@ -458,6 +458,8 @@ class ChromeContentBrowserClient : public content::ContentBrowserClient {
+@@ -463,6 +463,8 @@ class ChromeContentBrowserClient : publi
    GetSystemSharedURLLoaderFactory() override;
    network::mojom::NetworkContext* GetSystemNetworkContext() override;
    std::string GetGeolocationApiKey() override;

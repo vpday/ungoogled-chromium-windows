@@ -8,7 +8,7 @@
  #include "base/task/single_thread_task_runner.h"
  #include "base/unguessable_token.h"
  #include "mojo/public/cpp/bindings/pending_remote.h"
-@@ -444,8 +445,18 @@ V8NotificationPermission Notification::permission(ExecutionContext* context) {
+@@ -447,8 +448,18 @@ V8NotificationPermission Notification::p
    if (status == mojom::blink::PermissionStatus::ASK) {
      auto* window = DynamicTo<LocalDOMWindow>(context);
      LocalFrame* frame = window ? window->GetFrame() : nullptr;
@@ -38,7 +38,7 @@
  #include "base/metrics/histogram_functions.h"
  #include "third_party/blink/public/common/permissions/permission_utils.h"
  #include "third_party/blink/public/mojom/page/page.mojom-blink.h"
-@@ -277,6 +277,26 @@ void Permissions::TaskComplete(
+@@ -268,6 +269,26 @@ void Permissions::TaskComplete(
        resolver->GetExecutionContext()->IsContextDestroyed())
      return;
  

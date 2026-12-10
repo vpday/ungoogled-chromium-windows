@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -2955,7 +2955,7 @@
+@@ -3007,7 +3007,7 @@
      {
        name: "ExtensionScriptTagging",
        public: true,
@@ -9,7 +9,7 @@
        base_feature: "ExtensionScriptTagging",
      },
      {
-@@ -5241,7 +5241,7 @@
+@@ -5312,7 +5312,7 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -18,7 +18,7 @@
      },
      {
        // Used to allow prerender cross-origin iframes with an opt-in response
-@@ -5314,7 +5314,7 @@
+@@ -5386,7 +5386,7 @@
      },
      {
        name: "ProfilerAPI",

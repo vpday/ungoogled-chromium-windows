@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/core/frame/navigator_ua_data.cc
 +++ b/third_party/blink/renderer/core/frame/navigator_ua_data.cc
-@@ -10,6 +10,9 @@
+@@ -9,6 +9,9 @@
  #include "base/compiler_specific.h"
  #include "base/numerics/safe_conversions.h"
  #include "base/task/single_thread_task_runner.h"
@@ -10,7 +10,7 @@
  #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom-blink.h"
  #include "third_party/blink/public/common/features.h"
  #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom-blink.h"
-@@ -23,6 +26,16 @@ namespace blink {
+@@ -21,6 +24,16 @@ namespace blink {
  
  namespace {
  
@@ -27,7 +27,7 @@
  NavigatorUABrandVersion* MakeBrandVersion(const String& brand,
                                            const String& version) {
    NavigatorUABrandVersion* dict = NavigatorUABrandVersion::Create();
-@@ -49,7 +62,15 @@ void NavigatorUAData::SetBrandVersionList(
+@@ -50,7 +63,15 @@ void NavigatorUAData::SetBrandVersionLis
  
  void NavigatorUAData::SetFullVersionList(
      const UserAgentBrandList& full_version_list) {
@@ -44,7 +44,7 @@
  }
  
  void NavigatorUAData::SetMobile(bool mobile) {
-@@ -69,7 +90,7 @@ void NavigatorUAData::SetModel(String model) {
+@@ -71,7 +92,7 @@ void NavigatorUAData::SetModel(String mo
  }
  
  void NavigatorUAData::SetUAFullVersion(String ua_full_version) {

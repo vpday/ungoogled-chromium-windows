@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.h
 +++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.h
-@@ -101,6 +101,7 @@
+@@ -101,6 +101,7 @@ class CORE_EXPORT CanvasAsyncBlobCreator
    // see comment above the implementation of ScheduleAsyncBlobCreation.
    sk_sp<SkImage> skia_image_;
    SkPixmap src_data_;  // Holds a raw pointer owned by `skia_ìmage`.
@@ -10,7 +10,7 @@
    int num_rows_completed_;
 --- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
 +++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
-@@ -18,6 +18,8 @@
+@@ -19,6 +19,8 @@
  #include "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h"
  #include "third_party/blink/renderer/platform/graphics/image_data_buffer.h"
  #include "third_party/blink/renderer/platform/graphics/skia/skia_utils.h"
@@ -19,7 +19,7 @@
  #include "third_party/blink/renderer/platform/graphics/unaccelerated_static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/heap/garbage_collected.h"
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
-@@ -224,6 +226,14 @@
+@@ -222,6 +224,14 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobC
                             std::min(info.height(), max_dimension));
          src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
        }
@@ -34,7 +34,7 @@
      }
    }
  
-@@ -246,6 +256,7 @@
+@@ -244,6 +254,7 @@ void CanvasAsyncBlobCreator::Dispose() {
    image_ = nullptr;
    skia_image_ = nullptr;
    encoded_image_.clear();
@@ -44,7 +44,7 @@
  ImageEncodeOptions* CanvasAsyncBlobCreator::GetImageEncodeOptionsForMimeType(
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -877,7 +877,7 @@
+@@ -1521,7 +1521,7 @@ ImageData* BaseRenderingContext2D::getIm
        DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
      }
      if (read_pixels_successful && RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {
@@ -55,15 +55,15 @@
  
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-@@ -37,6 +37,7 @@
- #include "base/memory/ptr_util.h"
+@@ -38,6 +38,7 @@
+ #include "base/types/optional_util.h"
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
 +#include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
  #include "third_party/blink/renderer/platform/wtf/text/strcat.h"
  #include "third_party/skia/include/core/SkData.h"
-@@ -151,8 +152,18 @@
+@@ -160,10 +161,20 @@ bool ImageDataBuffer::EncodeImage(const
  String ImageDataBuffer::ToDataURL(const ImageEncodingMimeType mime_type,
                                    const double& quality) const {
    DCHECK(is_valid_);
@@ -78,16 +78,18 @@
 +    effective_pixmap.reset(pixmap_.info(), noised_pixels.data(), pixmap_.rowBytes());
 +  }
    Vector<unsigned char> result;
--  if (!ImageEncoder::Encode(&result, pixmap_, mime_type, quality)) {
-+  if (!ImageEncoder::Encode(&result, effective_pixmap, mime_type, quality)) {
+   std::optional<skhdr::Metadata> hdr_metadata =
+       ImageEncoderUtils::ToSkHdrMetadata(hdr_metadata_);
+-  if (!ImageEncoder::Encode(&result, pixmap_, base::OptionalToPtr(hdr_metadata),
++  if (!ImageEncoder::Encode(&result, effective_pixmap, base::OptionalToPtr(hdr_metadata),
+                             mime_type, quality)) {
      return "data:,";
    }
-   return StrCat({"data:", ImageEncoderUtils::MimeTypeName(mime_type),
 --- a/third_party/blink/renderer/platform/graphics/static_bitmap_image.h
 +++ b/third_party/blink/renderer/platform/graphics/static_bitmap_image.h
-@@ -38,7 +38,7 @@
- 
-   StaticBitmapImage(ImageOrientation orientation) : orientation_(orientation) {}
+@@ -42,7 +42,7 @@ class PLATFORM_EXPORT StaticBitmapImage
+               /*is_cors_same_origin=*/true),
+         orientation_(orientation) {}
  
 -  static void ShuffleSubchannelColorData(const void *addr, const SkImageInfo& info);
 +  static void ShuffleSubchannelColorData(const void* addr, const SkImageInfo& info, bool opaque_blends = true, int offset_x = 0, int offset_y = 0, size_t row_bytes = 0);
@@ -105,7 +107,7 @@
  #include "base/rand_util.h"
  #include "base/logging.h"
  #include "base/numerics/checked_math.h"
-@@ -120,154 +122,114 @@
+@@ -120,154 +122,114 @@ void StaticBitmapImage::DrawHelper(cc::P
                          ToSkiaRectConstraint(draw_options.clamping_mode));
  }
  
@@ -360,8 +362,8 @@
  }  // namespace blink
 --- a/third_party/blink/renderer/platform/image-encoders/image_encoder.cc
 +++ b/third_party/blink/renderer/platform/image-encoders/image_encoder.cc
-@@ -46,10 +46,6 @@
-                           const SkPixmap& src,
+@@ -54,10 +54,6 @@ bool ImageEncoder::Encode(Vector<unsigne
+                           const skhdr::Metadata* hdr_metadata,
                            ImageEncodingMimeType mime_type,
                            double quality) {
 -  if (RuntimeEnabledFeatures::FingerprintingCanvasImageDataNoiseEnabled()) {

@@ -68,7 +68,15 @@
    safe_browsing_use_unrar = true
 --- a/components/safe_browsing/core/browser/ping_manager/ping_manager.cc
 +++ b/components/safe_browsing/core/browser/ping_manager/ping_manager.cc
-@@ -608,8 +608,6 @@ PingManager::ReportThreatDetailsResult P
+@@ -28,7 +28,6 @@
+ #include "base/time/time.h"
+ #include "components/safe_browsing/core/browser/db/sb_protocol_manager_util.h"
+ #include "components/safe_browsing/core/browser/safe_browsing_hats_delegate.h"
+-#include "components/safe_browsing/core/browser/user_population.h"
+ #include "components/safe_browsing/core/common/features.h"
+ #include "components/safe_browsing/core/common/proto/csd.pb.h"
+ #include "components/safe_browsing/core/common/safebrowsing_constants.h"
+@@ -608,8 +607,6 @@ PingManager::ReportThreatDetailsResult P
    SanitizeThreatDetailsReport(report);
    if (!get_user_population_callback_.is_null()) {
      *report->mutable_population() = get_user_population_callback_.Run();

@@ -1,6 +1,6 @@
 --- a/chrome/app/chrome_crash_reporter_client.cc
 +++ b/chrome/app/chrome_crash_reporter_client.cc
-@@ -125,7 +125,7 @@ base::FilePath ChromeCrashReporterClient
+@@ -127,7 +127,7 @@ base::FilePath ChromeCrashReporterClient
  }
  
  bool ChromeCrashReporterClient::GetShouldDumpLargerDumps() {
@@ -22,7 +22,7 @@
  bool ChromeCrashReporterClient::ReportingIsEnforcedByPolicy(
 --- a/components/crash/core/app/crashpad.cc
 +++ b/components/crash/core/app/crashpad.cc
-@@ -183,8 +183,7 @@ bool InitializeCrashpadImpl(bool initial
+@@ -192,8 +192,7 @@ bool InitializeCrashpadImpl(bool initial
      // On Android crashpad doesn't handle uploads. Android uses
      // //components/minidump_uploader which queries metrics sample/consent opt
      // in from preferences.
@@ -32,7 +32,7 @@
  #endif
    }
    return true;
-@@ -192,6 +191,12 @@ bool InitializeCrashpadImpl(bool initial
+@@ -201,6 +200,12 @@ bool InitializeCrashpadImpl(bool initial
  
  }  // namespace
  
@@ -180,7 +180,7 @@
  
 --- a/components/crash/core/app/crashpad.h
 +++ b/components/crash/core/app/crashpad.h
-@@ -78,6 +78,9 @@ namespace crash_reporter {
+@@ -79,6 +79,9 @@ namespace crash_reporter {
  // On iOS, this will return false if Crashpad initialization fails.
  bool InitializeCrashpad(bool initial_client, const std::string& process_type);
  
@@ -205,7 +205,7 @@
        return false;
 --- a/components/crash/core/app/crashpad_mac.mm
 +++ b/components/crash/core/app/crashpad_mac.mm
-@@ -164,6 +164,10 @@ bool PlatformCrashpadInitialization(
+@@ -166,6 +166,10 @@ bool PlatformCrashpadInitialization(
        crash_reporter_client->GetCrashDumpLocation(database_path);
        crash_reporter_client->GetCrashMetricsLocation(&metrics_path);
  
@@ -218,7 +218,7 @@
        std::vector<std::string> arguments;
 --- a/components/crash/core/app/crashpad_win.cc
 +++ b/components/crash/core/app/crashpad_win.cc
-@@ -91,6 +91,10 @@ bool PlatformCrashpadInitialization(
+@@ -90,6 +90,10 @@ bool PlatformCrashpadInitialization(
      if (crash_reporter_client->GetCrashDumpLocation(&database_path_str))
        *database_path = base::FilePath(database_path_str);
  

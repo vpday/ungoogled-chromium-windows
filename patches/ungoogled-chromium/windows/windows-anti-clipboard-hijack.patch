@@ -1,20 +1,16 @@
-diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index f526d4df2d5..b45f1b1df19 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -284,6 +284,7 @@
- #define IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL 40304
+@@ -286,6 +286,7 @@
  #define IDC_CHROME_ENTERPRISE_RELEASE_NOTES 40305
  #define IDC_SHOW_TTC_MENU 40306
-+#define IDC_FORCE_TEXT_SELECTION_TOGGLE 40307
+ #define IDC_OPEN_OTHER_DEVICE_TAB 40307
++#define IDC_FORCE_TEXT_SELECTION_TOGGLE 40308
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
-diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index f074c958b05..e2af01d5dce 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -49,6 +49,8 @@ constexpr AcceleratorMapping kAcceleratorMap[] = {
+@@ -49,6 +49,8 @@ constexpr AcceleratorMapping kAccelerato
  //      global_keyboard_shortcuts_mac.mm.
  #if !BUILDFLAG(IS_CHROMEOS)
      {ui::VKEY_F7, ui::EF_NONE, IDC_CARET_BROWSING_TOGGLE},
@@ -23,19 +19,17 @@ index f074c958b05..e2af01d5dce 100644
  #endif
      {ui::VKEY_ESCAPE, ui::EF_NONE, IDC_CLOSE_FIND_OR_STOP},
  
-@@ -357,6 +359,7 @@ constexpr int kReservedCommandIds[] = {
+@@ -354,6 +356,7 @@ constexpr int kReservedCommandIds[] = {
      IDC_CYCLE_TO_NEXT_TAB,
      IDC_CYCLE_TO_PREV_TAB,
      IDC_EXIT,
 +    IDC_FORCE_TEXT_SELECTION_TOGGLE,
- #if BUILDFLAG(IS_ANDROID)
-     // On Android, pane navigation (F6 / Shift+F6) is also reserved so web
-     // pages cannot trap keyboard focus.
-diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 1a2b3c4d5e6..2b3c4d5e6f7 100644
+ };
+ 
+ std::vector<AcceleratorMapping>* GetAcceleratorsPointer() {
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
-@@ -204,6 +204,7 @@
+@@ -206,6 +206,7 @@
    E(kActionShowIdentityDocs, IDC_SHOW_IDENTITY_DOCS) \
    E(kActionShowTravel, IDC_SHOW_TRAVEL) \
    E(kActionCaretBrowsingToggle, IDC_CARET_BROWSING_TOGGLE) \
@@ -43,33 +37,29 @@ index 1a2b3c4d5e6..2b3c4d5e6f7 100644
    E(kActionChromeTips, IDC_CHROME_TIPS) \
    E(kActionChromeWhatsNew, IDC_CHROME_WHATS_NEW) \
    E(kActionPerformance, IDC_PERFORMANCE) \
-diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 1a2b3c4d5e6..2b3c4d5e6f7 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -3732,6 +3732,17 @@ void BrowserActions::InitializeBrowserActions() {
-               bwi))
-           .SetActionId(kActionCaretBrowsingToggle)
-           .Build());
+@@ -3817,6 +3817,17 @@ void BrowserActions::InitializeToolbarAn
+           base::BindRepeating(
+               [](BrowserWindowInterface* bwi, actions::ActionItem* item,
+                  actions::ActionInvocationContext context) {
++                chrome::ToggleForceTextSelection(bwi);
++              },
++              bwi))
++          .SetActionId(kActionForceTextSelectionToggle)
++          .Build());
 +
 +  root_action_item_->AddChild(
 +      actions::ActionItem::Builder(
 +          base::BindRepeating(
 +              [](BrowserWindowInterface* bwi, actions::ActionItem* item,
 +                 actions::ActionInvocationContext context) {
-+                chrome::ToggleForceTextSelection(bwi);
-+              },
-+              bwi))
-+          .SetActionId(kActionForceTextSelectionToggle)
-+          .Build());
- 
-   root_action_item_->AddChild(
-       actions::ActionItem::Builder(
-diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index e12e43ef640..a98057e19e7 100644
+                 if (context.GetProperty(chrome::kActionInvocationSourceKey) ==
+                     chrome::ActionInvocationSource::kAppMenu) {
+                   base::UmaHistogramEnumeration(
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1281,6 +1281,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1283,6 +1283,9 @@ void BrowserCommandController::HandleCom
      case IDC_CARET_BROWSING_TOGGLE:
        ToggleCaretBrowsing(browser_);
        break;
@@ -79,7 +69,7 @@ index e12e43ef640..a98057e19e7 100644
      case IDC_RECENT_TABS_LOGIN_FOR_DEVICE_TABS:
        ShowSettingsSubPage(webui::GetBrowserForOpeningWebUi(browser_),
                            chrome::kPeopleSubPage);
-@@ -2021,6 +2024,7 @@ void BrowserCommandController::InitCommandState() {
+@@ -2006,6 +2009,7 @@ void BrowserCommandController::InitComma
                                           /*state=*/normal_window);
  #endif
    command_updater_->UpdateCommandEnabled(IDC_CARET_BROWSING_TOGGLE, true);
@@ -87,8 +77,6 @@ index e12e43ef640..a98057e19e7 100644
    // Navigation commands
    command_updater_->UpdateCommandEnabled(
        IDC_HOME,
-diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 224dc66bf63..fc06281fbcb 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
 @@ -3,6 +3,9 @@
@@ -101,7 +89,7 @@ index 224dc66bf63..fc06281fbcb 100644
  
  #include <algorithm>
  #include <memory>
-@@ -3021,6 +3024,26 @@ bool CanToggleCaretBrowsing(BrowserWindowInterface* browser) {
+@@ -3020,6 +3023,26 @@ bool CanToggleCaretBrowsing(BrowserWindo
  #endif  // BUILDFLAG(IS_MAC)
  }
  
@@ -128,11 +116,9 @@ index 224dc66bf63..fc06281fbcb 100644
  void ToggleCaretBrowsing(BrowserWindowInterface* browser) {
    if (!CanToggleCaretBrowsing(browser)) {
      return;
-diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
-index cd5696602ed..92d4427d418 100644
 --- a/chrome/browser/ui/browser_commands.h
 +++ b/chrome/browser/ui/browser_commands.h
-@@ -378,6 +378,7 @@ BrowserWindowInterface* OpenInChrome(
+@@ -384,6 +384,7 @@ BrowserWindowInterface* OpenInChrome(
  bool CanViewSource(BrowserWindowInterface* browser);
  bool CanToggleCaretBrowsing(BrowserWindowInterface* browser);
  void ToggleCaretBrowsing(BrowserWindowInterface* browser);
@@ -140,8 +126,6 @@ index cd5696602ed..92d4427d418 100644
  void PromptToNameWindow(BrowserWindowInterface* browser);
  #if BUILDFLAG(IS_CHROMEOS)
  void ToggleMultitaskMenu(BrowserWindowInterface* browser);
-diff --git a/chrome/browser/ui/tab_contents/core_tab_helper.cc b/chrome/browser/ui/tab_contents/core_tab_helper.cc
-index 046cf5fdeb4..d2f7b8ca089 100644
 --- a/chrome/browser/ui/tab_contents/core_tab_helper.cc
 +++ b/chrome/browser/ui/tab_contents/core_tab_helper.cc
 @@ -36,6 +36,7 @@
@@ -159,8 +143,8 @@ index 046cf5fdeb4..d2f7b8ca089 100644
 +#include "third_party/blink/public/common/web_preferences/web_preferences.h"
  #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
  #include "ui/base/l10n/l10n_util.h"
- #include "ui/base/page_transition_types.h"
-@@ -448,6 +450,19 @@ bool CoreTabHelper::GetStatusTextForWebContents(std::u16string* status_text,
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+@@ -446,6 +448,19 @@ bool CoreTabHelper::GetStatusTextForWebC
  ////////////////////////////////////////////////////////////////////////////////
  // WebContentsObserver overrides
  
@@ -180,8 +164,6 @@ index 046cf5fdeb4..d2f7b8ca089 100644
  void CoreTabHelper::DidStartLoading() {
    UpdateContentRestrictions(0);
  }
-diff --git a/chrome/browser/ui/tab_contents/core_tab_helper.h b/chrome/browser/ui/tab_contents/core_tab_helper.h
-index 334aa852b16..2ad1f456d3a 100644
 --- a/chrome/browser/ui/tab_contents/core_tab_helper.h
 +++ b/chrome/browser/ui/tab_contents/core_tab_helper.h
 @@ -21,6 +21,10 @@
@@ -195,7 +177,7 @@ index 334aa852b16..2ad1f456d3a 100644
  class SkBitmap;
  
  namespace tabs {
-@@ -109,6 +113,8 @@ class CoreTabHelper : public content::WebContentsObserver {
+@@ -109,6 +113,8 @@ class CoreTabHelper : public content::We
                                            content::WebContents* source);
  
    // content::WebContentsObserver overrides:
@@ -204,11 +186,9 @@ index 334aa852b16..2ad1f456d3a 100644
    void DidStartLoading() override;
    void NavigationEntriesDeleted() override;
    void OnWebContentsFocused(content::RenderWidgetHost*) override;
-diff --git a/third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc b/third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
-index 180ee8bd4c3..fc8878dede2 100644
 --- a/third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
 +++ b/third_party/blink/common/web_preferences/web_preferences_mojom_traits.cc
-@@ -258,6 +258,8 @@ bool StructTraits<blink::mojom::WebPreferencesDataView,
+@@ -258,6 +258,8 @@ bool StructTraits<blink::mojom::WebPrefe
  
    out->is_xslt_deprecation_banner_suppressed =
        data.is_xslt_deprecation_banner_suppressed();
@@ -217,11 +197,9 @@ index 180ee8bd4c3..fc8878dede2 100644
  
    return true;
  }
-diff --git a/third_party/blink/public/common/web_preferences/web_preferences.h b/third_party/blink/public/common/web_preferences/web_preferences.h
-index 2d9ccfb5052..bf4c07d689f 100644
 --- a/third_party/blink/public/common/web_preferences/web_preferences.h
 +++ b/third_party/blink/public/common/web_preferences/web_preferences.h
-@@ -499,6 +499,7 @@ struct BLINK_COMMON_EXPORT WebPreferences {
+@@ -502,6 +502,7 @@ struct BLINK_COMMON_EXPORT WebPreference
    // M158, or whenever XSLT is disabled by default (other than for origin
    // trials and enterprise policy).
    bool is_xslt_deprecation_banner_suppressed = false;
@@ -229,11 +207,9 @@ index 2d9ccfb5052..bf4c07d689f 100644
  
    // We try to keep the default values the same as the default values in
    // chrome, except for the cases where it would require lots of extra work for
-diff --git a/third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h b/third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
-index ee4484a65e7..99ea2f93c2b 100644
 --- a/third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
 +++ b/third_party/blink/public/common/web_preferences/web_preferences_mojom_traits.h
-@@ -865,6 +865,11 @@ struct BLINK_COMMON_EXPORT StructTraits<blink::mojom::WebPreferencesDataView,
+@@ -865,6 +865,11 @@ struct BLINK_COMMON_EXPORT StructTraits<
      return r.is_xslt_deprecation_banner_suppressed;
    }
  
@@ -245,8 +221,6 @@ index ee4484a65e7..99ea2f93c2b 100644
    static bool Read(blink::mojom::WebPreferencesDataView r,
                     blink::web_pref::WebPreferences* out);
  };
-diff --git a/third_party/blink/public/mojom/webpreferences/web_preferences.mojom b/third_party/blink/public/mojom/webpreferences/web_preferences.mojom
-index 505832dd70e..ad0c78d0ec1 100644
 --- a/third_party/blink/public/mojom/webpreferences/web_preferences.mojom
 +++ b/third_party/blink/public/mojom/webpreferences/web_preferences.mojom
 @@ -549,4 +549,7 @@ struct WebPreferences {
@@ -257,8 +231,6 @@ index 505832dd70e..ad0c78d0ec1 100644
 +  // True if force text selection & anti-clipboard-hijack mode is enabled for this tab.
 +  bool force_text_selection_unlocked = false;
  };
-diff --git a/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc b/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
-index bb195df8d1c..67840ea705b 100644
 --- a/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
 +++ b/third_party/blink/renderer/core/editing/commands/clipboard_commands.cc
 @@ -60,6 +60,8 @@
@@ -270,7 +242,7 @@ index bb195df8d1c..67840ea705b 100644
  
  namespace blink {
  
-@@ -137,6 +139,49 @@ DataTransfer* CreateBeforeInputDataTransfer(
+@@ -137,6 +139,49 @@ DataTransfer* CreateBeforeInputDataTrans
                                DataTransferAccessPolicy::kReadable, data_object);
  }
  
@@ -320,7 +292,7 @@ index bb195df8d1c..67840ea705b 100644
  }  // namespace
  
  bool ClipboardCommands::CanReadClipboard(LocalFrame& frame,
-@@ -274,6 +319,19 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
+@@ -274,6 +319,19 @@ bool ClipboardCommands::DispatchClipboar
            : DataObject::CreateFromClipboard(target->GetExecutionContext(),
                                              system_clipboard, paste_mode));
  
@@ -340,7 +312,7 @@ index bb195df8d1c..67840ea705b 100644
    bool no_default_processing = false;
    {
      base::AutoReset<ExecutionContextClipboardEventState::State> reset =
-@@ -284,8 +342,60 @@ bool ClipboardCommands::DispatchClipboardEvent(LocalFrame& frame,
+@@ -284,8 +342,60 @@ bool ClipboardCommands::DispatchClipboar
      target->DispatchEvent(*evt);
      no_default_processing = evt->defaultPrevented();
    }
@@ -402,11 +374,9 @@ index bb195df8d1c..67840ea705b 100644
      frame.GetSystemClipboard()->CommitWrite();
    }
  
-diff --git a/third_party/blink/renderer/core/exported/web_view_impl.cc b/third_party/blink/renderer/core/exported/web_view_impl.cc
-index 5aca41e3ac3..74d351149d7 100644
 --- a/third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.cc
-@@ -1996,6 +1996,8 @@ void WebView::ApplyWebPreferences(const web_pref::WebPreferences& prefs,
+@@ -2053,6 +2053,8 @@ void WebView::ApplyWebPreferences(const
    // need to be part of the public WebSettings API.
    web_view_impl->GetPage()->GetSettings().SetXSLTDeprecationBannerSuppressed(
        prefs.is_xslt_deprecation_banner_suppressed);
@@ -415,11 +385,9 @@ index 5aca41e3ac3..74d351149d7 100644
  
  #if BUILDFLAG(IS_MAC) && BUILDFLAG(USE_EXTERNAL_POPUP_MENU)
    const bool use_external_popups = !prefs.should_disable_external_popups;
-diff --git a/third_party/blink/renderer/core/frame/settings.json5 b/third_party/blink/renderer/core/frame/settings.json5
-index 2fd38b078ec..53bae2ffbb8 100644
 --- a/third_party/blink/renderer/core/frame/settings.json5
 +++ b/third_party/blink/renderer/core/frame/settings.json5
-@@ -1325,6 +1325,11 @@
+@@ -1334,6 +1334,11 @@
        initial: false,
        type: "bool"
      },
@@ -431,8 +399,6 @@ index 2fd38b078ec..53bae2ffbb8 100644
      // True if the user dismissed the XSLT deprecation warning banner with the
      // "Never show this warning" checkbox checked. This comes from a profile
      // preference owned by the embedder, so it applies to every site.
-diff --git a/third_party/blink/renderer/core/input/keyboard_event_manager.cc b/third_party/blink/renderer/core/input/keyboard_event_manager.cc
-index 6d86e2c5024..3452f26243e 100644
 --- a/third_party/blink/renderer/core/input/keyboard_event_manager.cc
 +++ b/third_party/blink/renderer/core/input/keyboard_event_manager.cc
 @@ -19,6 +19,8 @@
@@ -444,7 +410,7 @@ index 6d86e2c5024..3452f26243e 100644
  #include "third_party/blink/renderer/core/events/keyboard_event.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
  #include "third_party/blink/renderer/core/frame/local_frame.h"
-@@ -359,6 +361,25 @@ WebInputEventResult KeyboardEventManager::KeyEvent(
+@@ -360,6 +362,25 @@ WebInputEventResult KeyboardEventManager
  
        if (dispatch_result = node->DispatchEvent(*event);
            dispatch_result != DispatchEventResult::kNotCanceled) {
@@ -470,8 +436,6 @@ index 6d86e2c5024..3452f26243e 100644
          break;
        }
  
-diff --git a/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc b/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc
-index 279bcebc170..55e4400a20f 100644
 --- a/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc
 +++ b/third_party/blink/renderer/modules/clipboard/clipboard_promise.cc
 @@ -25,6 +25,8 @@
@@ -483,7 +447,7 @@ index 279bcebc170..55e4400a20f 100644
  #include "third_party/blink/renderer/core/execution_context/execution_context.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
  #include "third_party/blink/renderer/core/frame/local_frame.h"
-@@ -645,6 +647,16 @@ void ClipboardPromise::HandleWriteTextWithPermission(
+@@ -645,6 +647,16 @@ void ClipboardPromise::HandleWriteTextWi
      return;
    }
  

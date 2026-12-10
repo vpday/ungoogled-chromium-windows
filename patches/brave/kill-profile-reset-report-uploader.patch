@@ -1,6 +1,6 @@
 --- a/chrome/browser/profile_resetter/reset_report_uploader.cc
 +++ b/chrome/browser/profile_resetter/reset_report_uploader.cc
-@@ -51,54 +51,8 @@ void ResetReportUploader::DispatchReport(
+@@ -52,54 +52,8 @@ void ResetReportUploader::DispatchReport
  }
  
  void ResetReportUploader::DispatchReportInternal(

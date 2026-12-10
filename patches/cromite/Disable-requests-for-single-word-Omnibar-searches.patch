@@ -1,6 +1,6 @@
 --- a/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
 +++ b/chrome/browser/omnibox/chrome_omnibox_navigation_observer_base.cc
-@@ -77,6 +77,7 @@ bool OnlyChangeIsFromHTTPToHTTPS(const GURL& origin, const GURL& destination) {
+@@ -83,6 +83,7 @@ bool OnlyChangeIsFromHTTPToHTTPS(const G
    return origin_with_https == destination;
  }
  
@@ -8,7 +8,7 @@
  // Choose the appropriate URLLoaderFactory: either an explicitly specified or a
  // default for the given profile.
  network::mojom::URLLoaderFactory* GetURLLoaderFactory(
-@@ -89,6 +90,7 @@ network::mojom::URLLoaderFactory* GetURLLoaderFactory(
+@@ -95,6 +96,7 @@ network::mojom::URLLoaderFactory* GetURL
        ->GetURLLoaderFactoryForBrowserProcess()
        .get();
  }
@@ -16,7 +16,7 @@
  
  // Helper to keep ChromeOmniboxNavigationObserverBase alive while the initiated
  // navigation is pending.
-@@ -264,14 +266,6 @@ ChromeOmniboxNavigationObserverBase::ChromeOmniboxNavigationObserverBase(
+@@ -270,14 +272,6 @@ ChromeOmniboxNavigationObserverBase::Chr
        navigation_id_(navigation.GetNavigationId()),
        profile_(profile) {
    NavigationUserData::CreateForNavigationHandle(navigation, this);

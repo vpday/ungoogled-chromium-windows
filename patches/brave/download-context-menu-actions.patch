@@ -12,15 +12,15 @@
    };
 --- a/chrome/browser/download/download_item_model.cc
 +++ b/chrome/browser/download/download_item_model.cc
-@@ -8,6 +8,7 @@
- 
+@@ -9,6 +9,7 @@
  #include "base/byte_size.h"
+ #include "base/feature_list.h"
  #include "base/functional/bind.h"
 +#include "base/functional/callback_helpers.h"
  #include "base/i18n/number_formatting.h"
  #include "base/i18n/rtl.h"
  #include "base/memory/ptr_util.h"
-@@ -57,6 +58,7 @@
+@@ -59,6 +60,7 @@
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/l10n/time_format.h"
  #include "ui/base/text/bytes_formatting.h"
@@ -28,7 +28,7 @@
  #include "ui/base/ui_base_features.h"
  #include "ui/color/color_id.h"
  
-@@ -701,6 +703,13 @@ bool DownloadItemModel::IsCommandEnabled(
+@@ -712,6 +714,13 @@ bool DownloadItemModel::IsCommandEnabled
        return false;
  #endif
      }
@@ -42,7 +42,7 @@
      case DownloadCommands::CANCEL:
      case DownloadCommands::RESUME:
      case DownloadCommands::COPY_TO_CLIPBOARD:
-@@ -789,6 +798,9 @@ bool DownloadItemModel::IsCommandChecked(
+@@ -771,6 +780,9 @@ bool DownloadItemModel::IsCommandChecked
      case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -52,7 +52,7 @@
        return false;
    }
    return false;
-@@ -868,6 +880,24 @@ void DownloadItemModel::ExecuteCommand(DownloadCommands* download_commands,
+@@ -894,6 +906,24 @@ void DownloadItemModel::ExecuteCommand(D
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
        DownloadUIModel::ExecuteCommand(download_commands, command);
        break;
@@ -79,7 +79,7 @@
        // Deep scanning is not supported on Android.
 --- a/chrome/browser/download/download_ui_model.cc
 +++ b/chrome/browser/download/download_ui_model.cc
-@@ -649,6 +649,9 @@ bool DownloadUIModel::IsCommandEnabled(
+@@ -648,6 +648,9 @@ bool DownloadUIModel::IsCommandEnabled(
      case DownloadCommands::ALWAYS_OPEN_TYPE:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -99,7 +99,7 @@
        return false;
    }
    return false;
-@@ -787,6 +787,9 @@ void DownloadUIModel::ExecuteCommand(DownloadCommands* download_commands,
+@@ -789,6 +795,9 @@ void DownloadUIModel::ExecuteCommand(Dow
        break;
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -121,7 +121,7 @@
        NOTIMPLEMENTED();
        return false;
      case DownloadCommands::PAUSE:
-@@ -390,6 +393,9 @@ bool OfflineItemModel::IsCommandChecked(
+@@ -391,6 +394,9 @@ bool OfflineItemModel::IsCommandChecked(
      case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -131,7 +131,7 @@
        return false;
    }
    return false;
-@@ -423,6 +429,9 @@ void OfflineItemModel::ExecuteCommand(DownloadCommands* download_commands,
+@@ -425,6 +431,9 @@ void OfflineItemModel::ExecuteCommand(Do
      case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
@@ -143,7 +143,7 @@
    }
 --- a/chrome/browser/download/download_stats.cc
 +++ b/chrome/browser/download/download_stats.cc
-@@ -168,6 +168,9 @@ DownloadUiContextMenuAction DownloadUiContextMenuActionFromCommand(
+@@ -170,6 +170,9 @@ DownloadUiContextMenuAction DownloadComm
      case DownloadCommands::Command::BYPASS_DEEP_SCANNING:
      case DownloadCommands::Command::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::Command::EDIT_WITH_MEDIA_APP:
@@ -155,7 +155,7 @@
  }
 --- a/chrome/browser/download/download_ui_context_menu.cc
 +++ b/chrome/browser/download/download_ui_context_menu.cc
-@@ -203,6 +203,15 @@ std::u16string DownloadUiContextMenu::GetLabelForCommandId(
+@@ -208,6 +208,15 @@ std::u16string DownloadUiContextMenu::Ge
      case DownloadCommands::OPEN_WITH_MEDIA_APP:
      case DownloadCommands::EDIT_WITH_MEDIA_APP:
        NOTREACHED();
@@ -171,7 +171,7 @@
    }
    CHECK(id != -1);
    return l10n_util::GetStringUTF16(id);
-@@ -313,6 +322,15 @@ ui::SimpleMenuModel* DownloadUiContextMenu::GetFinishedMenuModel(
+@@ -327,6 +336,15 @@ ui::SimpleMenuModel* DownloadUiContextMe
      finished_download_menu_model_->AddItem(
          DownloadCommands::SHOW_IN_FOLDER,
          GetLabelForCommandId(DownloadCommands::SHOW_IN_FOLDER));
@@ -187,22 +187,22 @@
      finished_download_menu_model_->AddSeparator(ui::NORMAL_SEPARATOR);
    }
  
-@@ -343,6 +361,12 @@ ui::SimpleMenuModel* DownloadUiContextMenu::GetInterruptedMenuModel(
-       GetLabelForCommandId(DownloadCommands::LEARN_MORE_INTERRUPTED));
+@@ -357,6 +375,12 @@ ui::SimpleMenuModel* DownloadUiContextMe
  #endif
    interrupted_download_menu_model_->AddSeparator(ui::NORMAL_SEPARATOR);
-+  interrupted_download_menu_model_->AddItem(
+   interrupted_download_menu_model_->AddItem(
 +      DownloadCommands::COPY_DOWNLOAD_LINK,
 +      GetLabelForCommandId(DownloadCommands::COPY_DOWNLOAD_LINK));
 +  interrupted_download_menu_model_->AddItem(
 +      DownloadCommands::REMOVE_FROM_LIST,
 +      GetLabelForCommandId(DownloadCommands::REMOVE_FROM_LIST));
-   interrupted_download_menu_model_->AddItem(
++  interrupted_download_menu_model_->AddItem(
        DownloadCommands::CANCEL, GetLabelForCommandId(DownloadCommands::CANCEL));
  
+   return interrupted_download_menu_model_.get();
 --- a/chrome/browser/ui/download/download_bubble_info_utils.cc
 +++ b/chrome/browser/ui/download/download_bubble_info_utils.cc
-@@ -374,6 +374,11 @@ std::vector<DownloadBubbleQuickAction> QuickActionsForDownload(
+@@ -374,6 +374,11 @@ std::vector<DownloadBubbleQuickAction> Q
          &(features::IsRoundedIconsEnabled()
                ? vector_icons::kOpenInNewFlippableIcon
                : vector_icons::kLaunchChromeRefreshOldIcon));
@@ -216,7 +216,7 @@
    return actions;
 --- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
-@@ -451,6 +451,7 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+@@ -451,6 +451,7 @@ DownloadBubbleRowView::DownloadBubbleRow
    AddQuickAction(DownloadCommands::SHOW_IN_FOLDER);
    AddQuickAction(DownloadCommands::CANCEL);
    AddQuickAction(DownloadCommands::OPEN_WHEN_COMPLETE);
@@ -224,7 +224,7 @@
    quick_action_holder_->SetVisible(false);
    quick_action_holder_->SetProperty(views::kViewIgnoredByLayoutKey, true);
    quick_action_holder_->SetBackground(
-@@ -866,6 +867,10 @@ std::u16string DownloadBubbleRowView::GetAccessibleNameForQuickAction(
+@@ -866,6 +867,10 @@ std::u16string DownloadBubbleRowView::Ge
        return l10n_util::GetStringFUTF16(
            IDS_DOWNLOAD_BUBBLE_SHOW_IN_FOLDER_QUICK_ACTION_ACCESSIBILITY,
            info_->model()->GetFileNameToReportUser().LossyDisplayName());
@@ -237,15 +237,22 @@
    }
 --- a/chrome/browser/download/bubble/download_bubble_ui_controller.cc
 +++ b/chrome/browser/download/bubble/download_bubble_ui_controller.cc
-@@ -271,3 +271,5 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
+@@ -268,7 +268,9 @@ void DownloadBubbleUIController::Process
+   }
+   download::DownloadItem* item = model->GetDownloadItem();
    DownloadCommands commands(model);
 -  base::UmaHistogramEnumeration("Download.Bubble.ProcessedCommand2", command);
 +  if (command <= DownloadCommands::Command::kMaxValue) {
 +    base::UmaHistogramEnumeration("Download.Bubble.ProcessedCommand2", command);
 +  }
    DownloadItemWarningData::WarningSurface warning_surface =
-@@ -350,3 +352,4 @@ void DownloadBubbleUIController::ProcessDownloadButtonPress(
+       is_main_view ? DownloadItemWarningData::WarningSurface::BUBBLE_MAINPAGE
+                    : DownloadItemWarningData::WarningSurface::BUBBLE_SUBPAGE;
+@@ -339,6 +341,7 @@ void DownloadBubbleUIController::Process
+     case DownloadCommands::ALWAYS_OPEN_TYPE:
+     case DownloadCommands::CANCEL_DEEP_SCAN:
      case DownloadCommands::OPEN_SAFE_BROWSING_SETTING:
 +    case DownloadCommands::DELETE_LOCAL_FILE:
        commands.ExecuteCommand(command);
        break;
+     default:

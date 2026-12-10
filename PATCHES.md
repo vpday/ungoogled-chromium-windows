@@ -4,7 +4,7 @@
 
 - `windows-common-optimizations.patch`: Enables Clang -O3 and ThinLTO optimization, fast floating-point contractions, and removes release-build assertion overhead to improve rendering and execution speed across all architectures.
 - `windows-x64-optimizations.patch`: Enables AVX2 and FMA hardware acceleration on x64 builds while avoiding microarchitectural slow-instruction bottlenecks for smooth high-load performance.
-- `windows-additional-feature-overrides.patch`: Disables desktop AI assistants (Glic), on-device AI, speculative preloading, and telemetry while tuning background tab freezing and closing tab responsiveness.
+- `windows-additional-feature-overrides.patch`: Disables desktop AI assistants (Glic), on-device AI, speculative preloading, telemetry, and the segmentation UKM engine/SQL metrics store while tuning background tab freezing, closing tab responsiveness, and redundant Windows window frame/activation updates.
 - `windows-multiple-search-engines-context-menu.patch`: Adds multi-engine search options to the right-click menu when selecting text. Enable via `chrome://flags#enable-multiple-search-engines-context-menu` or `--enable-multiple-search-engines-context-menu`.
 - `windows-disable-digital-credentials.patch`: Blocks websites from silently invoking Digital Identity Credentials API requests.
 - `windows-disable-jumplist-history.patch`: Prevents writing frequently visited sites and recently closed tabs to the Windows taskbar JumpList to avoid unencrypted OS-level browsing history leaks.
@@ -33,6 +33,10 @@
 - `windows-utility-process-start-hidden.patch`: Launches unsandboxed Windows utility processes with `start_hidden = true` to prevent transient console window flashing when running with `--no-sandbox`.
 - `windows-force-text-selection.patch`: Bypasses webpage-imposed text selection restrictions, enabling native mouse dragging and double-click word selection; supports instant penetration via the Alt key while suppressing accidental "Save Link As" downloads, penetrates transparent overlay masks, restores selectable text extraction in TextIterator and HTML markup serialization, suppresses script-driven selection clearing, and provides theme-colored highlight fallbacks.
 - `windows-anti-clipboard-hijack.patch`: Prevents webpages from hijacking clipboard copy operations; rescues Ctrl+C keydown cancellation, auto-heals wiped selections, automatically strips trailing copyright notices and URLs via normalized structural prefix and boundary detection across plain text and HTML, filters tracking watermarks while preserving emojis and non-Latin scripts, enforces strict exemptions for developer code-copy buttons and productivity suites (Google Docs, VS Code Web), blocks asynchronous clipboard overwrites, and provides a per-tab toggle via Ctrl + Shift + F8 with page-navigation auto-reset.
+- `windows-disable-processor-metrics.patch`: Removes the low-priority startup task that spawns a background utility process to collect processor metrics.
+- `windows-disable-storage-durability-metrics.patch`: Disables the Windows storage durability metrics probe on startup.
+- `windows-disable-ukm-recording.patch`: Prevents URL-keyed metrics (UKM) recording from being enabled and stops persisting or retaining UKM client, session, and unsent log state in Local State.
+- `windows-purge-legacy-ukm-database.patch`: Deletes any leftover on-disk `segmentation_platform/ukm_db` database files in the background when the segmentation UKM engine is disabled.
 
 ## 2. Curated Brave Patches (`patches/brave/`)
 
@@ -116,7 +120,6 @@
 - `split-clienthello.patch`: Randomly splits TLS ClientHello packets to resist TLS fingerprinting and SNI-based blocking.
 - `spoof-chrome-ua-brand.patch`: Replaces Google Chrome brand tokens with generic identifiers in Client Hints.
 - `reduce-accept-language-headers.patch`: Trims `Accept-Language` headers to reduce language-based fingerprinting.
-- `disable-ad-topics-and-etc.patch`: Disables Privacy Sandbox tracking features, including the Topics API and conversion measurement.
 - `clean-omnibox-suggestions.patch`: Removes promotional action suggestion buttons from address bar search results.
 - `ridiculous-google-compat-exceptions.patch`: Removes hardcoded Google sign-in and service exception rules.
 - `degoogle-context-menu.patch`: Strips Google Search, Lens, Gemini, Live Caption, Translate, and Reading Mode items from context menus.
@@ -167,7 +170,6 @@
 - `Disable-Posture-API.patch` & `Disable-Viewport-Segments.patch`: Disables foldable screen posture and viewport segment APIs.
 - `Disable-idle-detection.patch`: Disables the Blink Idle Detection API to prevent user activity tracking.
 - `Disable-visited-pseudo-class.patch`: Prevents querying CSS `:visited` styles for browsing history sniffing.
-- `Disable-conversion-measurement-api.patch`: Disables the Attribution Reporting API to block cross-site ad conversion tracking.
 - `Disable-css-preferred-text-scale.patch`, `Disable-prefers-reduced-transparency-media-query.patch` & `Disable-CSSDynamicRangeLimit.patch`: Disables non-essential CSS media queries used for browser fingerprinting.
 - `Add-a-flag-to-disable-GamePad-API.patch`: Adds a flag to disable the Gamepad API.
 - `Disable-Web-Bluetooth-by-default-in-desktop-platforms.patch`: Disables Web Bluetooth by default on desktop platforms.

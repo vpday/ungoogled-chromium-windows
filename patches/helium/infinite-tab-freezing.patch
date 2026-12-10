@@ -1,6 +1,6 @@
 --- a/components/performance_manager/features.cc
 +++ b/components/performance_manager/features.cc
-@@ -210,9 +210,9 @@
+@@ -236,9 +236,9 @@ BASE_FEATURE_PARAM(base::TimeDelta,
  
  BASE_FEATURE(kFreezingFollowsDiscardOptOut, base::FEATURE_ENABLED_BY_DEFAULT);
  

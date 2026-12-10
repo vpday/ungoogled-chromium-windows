@@ -1,6 +1,6 @@
 --- a/chrome/browser/external_protocol/external_protocol_handler.cc
 +++ b/chrome/browser/external_protocol/external_protocol_handler.cc
-@@ -413,14 +413,6 @@ ExternalProtocolHandler::BlockState ExternalProtocolHandler::GetBlockState(
+@@ -419,14 +419,6 @@ ExternalProtocolHandler::BlockState Exte
      return BLOCK;
    }
  

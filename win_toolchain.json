@@ -1,40 +1,40 @@
 {
   "_comment": "Windows Toolchain Configuration for ungoogled-chromium builds. Update chromium_version to match ungoogled-chromium/chromium_version.txt",
   "variables": {
-    "chromium_version": "158.0.8127.36",
+    "chromium_version": "159.0.8154.58",
     "sdk_version": "10.0.28000.0",
     "vs_version": "2026",
     "repo": "vpday/chromium-win-toolchain-builder"
   },
   "win-toolchain": {
     "_comment": "Full toolchain with ARM support (for arm64 builds)",
-    "zip_filename": "eef2affb6a",
-    "sha512": "23510AAF04E372A5202E5F2DF9E6A45DFA224B0B394382D6B2A02EBDE127AC7B8AD60DE663D4CC743E8501CC6C0B25FF3B706C2FAED389B18940110FF0C14B54",
+    "zip_filename": "a16b7f4eb4",
+    "sha512": "53C9C8B4E33003037EA86AA0360333120B6FF64F7CF5895D5163471ECAB8EBCA1E094F2E44B2E3670341DC21D462E968384E52F888D9C919BB05356426D03FDD",
     "files": [
       {
         "sequence": 1,
         "url": "https://github.com/{repo}/releases/download/{chromium_version}/win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}.tar.001",
         "filename": "win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}.tar.001",
-        "sha256": "ccf05a6153a877906bb5db61d521dc8070b7db47a43fd8b7a4585746d6edff05"
+        "sha256": "d7886c39c40c9fa8028f7e556111570e9f01d95b5fc11a1aff48b1db1f719a54"
       },
       {
         "sequence": 2,
         "url": "https://github.com/{repo}/releases/download/{chromium_version}/win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}.tar.002",
         "filename": "win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}.tar.002",
-        "sha256": "6c64b77fb8686ab99f349e06ed4e7c5245beaf03329b7f66683fd854f5da8e34"
+        "sha256": "a8967cf25e3cec775ea2f2a60f70d1d5dfd0d83dd29bdcaf20b5ef458468546d"
       }
     ]
   },
   "win-toolchain-noarm": {
     "_comment": "Lightweight toolchain without ARM support (for x64 and x86 builds)",
-    "zip_filename": "1f1a5a4fc0",
-    "sha512": "2BD606230367E7AF3122D3543C73E0E9FBB229762D0D7BC00F13B4C352D339AD4C36B64942DDE0713CF8893EC47F21BCE3D588590C4B18D5A7612AE7E7197A1C",
+    "zip_filename": "722e399aff",
+    "sha512": "8FA22182E301B8A90919E70B3657440B5955F40C7D81E67662AE0336AE64AA988851DB3FE8FE51F7497A602C7FA18D7E838E846FFE3DBB77C3A54F8901DD3E51",
     "files": [
       {
         "sequence": 1,
         "url": "https://github.com/{repo}/releases/download/{chromium_version}/win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}_noarm.tar",
         "filename": "win_toolchain_chromium-{chromium_version}_vs-{vs_version}_sdk-{sdk_version}_noarm.tar",
-        "sha256": "a452b8576687819a523ea726aa32b70ee9a8873b421c5783b3dfcf7633fafade"
+        "sha256": "47a0db18a155471cc6d2aa241d28e3780e124ce31ca28e2f361c3a111ea50347"
       }
     ]
   }

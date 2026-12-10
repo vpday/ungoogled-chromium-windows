@@ -1,6 +1,6 @@
 --- a/build/config/rust.gni
 +++ b/build/config/rust.gni
-@@ -140,7 +140,7 @@ use_chromium_rust_toolchain = rust_sysroot_absolute == ""
+@@ -144,7 +144,7 @@ use_chromium_rust_toolchain = rust_sysro
  # `rustc_nightly_capability = false` will make the build avoid the use of
  # Rust nightly features. There are no bots that test this and there is no
  # guarantee it will work, but we accept patches for this configuration.
@@ -24,7 +24,7 @@
  
 --- a/tools/rust/build_bindgen.py
 +++ b/tools/rust/build_bindgen.py
-@@ -234,7 +234,7 @@
+@@ -152,7 +152,7 @@ def main():
          ]
          + cargo_shared_args
      )

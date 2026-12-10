@@ -1,6 +1,6 @@
 --- a/chrome/browser/net/profile_network_context_service.cc
 +++ b/chrome/browser/net/profile_network_context_service.cc
-@@ -1415,6 +1415,13 @@ void ProfileNetworkContextService::ConfigureNetworkContextParamsInternal(
+@@ -1413,6 +1413,13 @@ void ProfileNetworkContextService::Confi
      network_context_params->file_paths->cookie_database_name =
          base::FilePath(chrome::kCookieFilename);
  
@@ -16,7 +16,7 @@
              network_context_params);
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -3482,7 +3482,7 @@ NetworkContext::MakeSessionCleanupCookieStore() const {
+@@ -3894,7 +3894,7 @@ NetworkContext::MakeSessionCleanupCookie
  
  #if BUILDFLAG(IS_WIN)
    const bool enable_exclusive_access =
@@ -27,7 +27,7 @@
  #endif  // BUILDFLAG(IS_WIN)
 --- a/services/network/public/mojom/network_context.mojom
 +++ b/services/network/public/mojom/network_context.mojom
-@@ -392,6 +392,14 @@ struct NetworkContextParams {
+@@ -401,6 +401,14 @@ struct NetworkContextParams {
    // If true, cookies will be stored encrypted.
    bool enable_encrypted_cookies = true;
  

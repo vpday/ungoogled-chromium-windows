@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -393,16 +393,16 @@
+@@ -401,16 +401,16 @@
      },
      {
        name: "AIPageContentIncludeMathML",
@@ -20,7 +20,7 @@
      },
      // Remove labels that duplicate extracted text in any node in its subtree
      // or its image caption. Remove SVG root text when extracted child nodes
-@@ -440,13 +440,13 @@
+@@ -454,13 +454,13 @@
      // Element::SetTrackedElementSubRect() method.
      {
        name: "AIPageContentTrackedElementsIframe",

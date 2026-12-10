@@ -1,6 +1,6 @@
 --- a/content/browser/renderer_host/render_process_host_impl.cc
 +++ b/content/browser/renderer_host/render_process_host_impl.cc
-@@ -3958,6 +3958,7 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
+@@ -4038,6 +4038,7 @@ void RenderProcessHostImpl::PropagateBro
        switches::kSkiaResourceCacheLimitMb,
        switches::kTargetDeviceScaleForTesting,
        switches::kTestType,
@@ -10,7 +10,7 @@
        switches::kUseFakeCodecForPeerConnection,
 --- a/content/public/common/content_switches.cc
 +++ b/content/public/common/content_switches.cc
-@@ -719,6 +719,9 @@ const char kTargetDeviceScaleForTesting[] = "target-device-scale-for-testing";
+@@ -715,6 +715,9 @@ const char kTargetDeviceScaleForTesting[
  // Type of the current test harness ("browser" or "ui" or "gpu").
  const char kTestType[]                      = "test-type";
  
@@ -22,7 +22,7 @@
  
 --- a/content/public/common/content_switches.h
 +++ b/content/public/common/content_switches.h
-@@ -195,6 +195,7 @@ CONTENT_EXPORT extern const char kSkiaFontCacheLimitMb[];
+@@ -193,6 +193,7 @@ extern const char kSkiaFontCacheLimitMb[
  extern const char kSkiaResourceCacheLimitMb[];
  CONTENT_EXPORT extern const char kTargetDeviceScaleForTesting[];
  CONTENT_EXPORT extern const char kTestType[];
@@ -32,7 +32,7 @@
  CONTENT_EXPORT extern const char kTouchEventFeatureDetectionAuto[];
 --- a/third_party/blink/renderer/core/timezone/timezone_controller.cc
 +++ b/third_party/blink/renderer/core/timezone/timezone_controller.cc
-@@ -105,6 +105,19 @@ TimeZoneController::~TimeZoneController() = default;
+@@ -105,6 +105,19 @@ TimeZoneController::~TimeZoneController(
  
  // static
  void TimeZoneController::Init() {

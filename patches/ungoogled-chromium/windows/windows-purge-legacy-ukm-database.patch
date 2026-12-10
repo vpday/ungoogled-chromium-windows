@@ -1,0 +1,54 @@
+--- a/chrome/browser/segmentation_platform/ukm_database_client.cc
++++ b/chrome/browser/segmentation_platform/ukm_database_client.cc
+@@ -6,9 +6,13 @@
+ 
+ #include "base/check_is_test.h"
+ #include "base/feature_list.h"
++#include "base/files/file_util.h"
++#include "base/functional/bind.h"
++#include "base/location.h"
+ #include "base/no_destructor.h"
+ #include "base/path_service.h"
+ #include "base/synchronization/lock.h"
++#include "base/task/thread_pool.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/common/chrome_paths.h"
+ #include "components/metrics_services_manager/metrics_services_manager.h"
+@@ -20,6 +24,19 @@
+ 
+ namespace segmentation_platform {
+ 
++namespace {
++
++void DeleteLegacyUkmDatabase(const base::FilePath& database_path) {
++  const base::FilePath::StringType suffixes[] = {
++      FILE_PATH_LITERAL(""), FILE_PATH_LITERAL("-journal"),
++      FILE_PATH_LITERAL("-wal"), FILE_PATH_LITERAL("-shm")};
++  for (const auto& suffix : suffixes) {
++    base::DeleteFile(base::FilePath(database_path.value() + suffix));
++  }
++}
++
++}  // namespace
++
+ UkmDatabaseClient::UkmDatabaseClient() {
+   if (base::FeatureList::IsEnabled(
+           segmentation_platform::features::kSegmentationPlatformUkmEngine)) {
+@@ -58,9 +75,14 @@
+   base::FilePath local_data_dir;
+   bool result = base::PathService::Get(chrome::DIR_USER_DATA, &local_data_dir);
+   CHECK(result, base::NotFatalUntil::M162);
+-  ukm_data_manager_->Initialize(
+-      local_data_dir.Append(FILE_PATH_LITERAL("segmentation_platform/ukm_db")),
+-      in_memory_database);
++  const base::FilePath ukm_database_path =
++      local_data_dir.Append(FILE_PATH_LITERAL("segmentation_platform/ukm_db"));
++  if (!in_memory_database && !ukm_data_manager_->IsUkmEngineEnabled()) {
++    base::ThreadPool::PostTask(
++        FROM_HERE, {base::MayBlock(), base::TaskPriority::BEST_EFFORT},
++        base::BindOnce(&DeleteLegacyUkmDatabase, ukm_database_path));
++  }
++  ukm_data_manager_->Initialize(ukm_database_path, in_memory_database);
+   if (ukm_observer_) {
+     ukm_data_manager_->StartObservation(ukm_observer_.get());
+   } else {

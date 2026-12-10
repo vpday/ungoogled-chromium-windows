@@ -8,8 +8,8 @@
  #include "third_party/blink/renderer/platform/graphics/canvas_2d_resource_provider.h"
  #include "third_party/blink/renderer/platform/graphics/canvas_non_2d_resource_provider.h"
  #include "third_party/blink/renderer/platform/graphics/canvas_resource.h"
-@@ -4003,10 +4004,54 @@
-                             webgl_angle_implementation);
+@@ -4145,10 +4146,54 @@ void WebGLRenderingContextBase::RecordAN
+                                 context_type_ == Platform::kWebGL2ContextType));
  }
  
 +
@@ -63,7 +63,7 @@
    const int kIntZero = 0;
    switch (pname) {
      case GL_ACTIVE_TEXTURE:
-@@ -5376,6 +5421,19 @@
+@@ -5520,6 +5565,19 @@ void WebGLRenderingContextBase::ReadPixe
      }
      ContextGL()->ReadPixels(x, y, width, height, format, type, data);
    }

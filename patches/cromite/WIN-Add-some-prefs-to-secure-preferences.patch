@@ -1,19 +1,20 @@
 --- a/chrome/browser/prefs/chrome_pref_service_factory.cc
 +++ b/chrome/browser/prefs/chrome_pref_service_factory.cc
-@@ -176,6 +176,16 @@
+@@ -205,6 +205,17 @@ const prefs::TrackedPreferenceMetadata kTrackedPrefs[] = {
+     {45, "profile.default_content_setting_values.file_system_write_guard",
+      EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
       ValueType::IMPERSONAL},
- #endif
- 
++
 +#if BUILDFLAG(IS_WIN)
-+    {39, prefs::kFileOrDirectoryPickerWithoutGestureAllowedForOrigins,
++    {46, prefs::kFileOrDirectoryPickerWithoutGestureAllowedForOrigins,
 +     EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
 +     ValueType::IMPERSONAL},
-+    {40, prefs::kAutoplayAllowlist, EnforcementLevel::ENFORCE_ON_LOAD,
++    {47, prefs::kAutoplayAllowlist, EnforcementLevel::ENFORCE_ON_LOAD,
 +     PrefTrackingStrategy::ATOMIC, ValueType::IMPERSONAL},
-+    {41, prefs::kScreenCaptureWithoutGestureAllowedForOrigins,
++    {48, prefs::kScreenCaptureWithoutGestureAllowedForOrigins,
 +     EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
 +     ValueType::IMPERSONAL},
 +#endif
+ 
      // See note at top, new items added here also need to be added to
      // histograms.xml's TrackedPreference enum.
- });

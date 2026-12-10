@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -4677,6 +4677,18 @@ int BrowserView::NonClientHitTest(const
+@@ -4768,6 +4768,18 @@ int BrowserView::NonClientHitTest(const
        return web_app_component;
      }
    }

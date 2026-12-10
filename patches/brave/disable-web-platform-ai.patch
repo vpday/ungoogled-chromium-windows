@@ -1,14 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -319,6 +319,7 @@
-     {
-       // Interest Group JS API/runtimeflag.
-       name: "AdInterestGroupAPI",
-+      base_feature_status: "disabled",
-       public: true,
-     },
-     // Adjust the end of the next paragraph if the end position for the
-@@ -426,6 +427,7 @@
+@@ -467,6 +467,7 @@
      },
      {
        name: "AIPromptAPI",
@@ -16,7 +8,7 @@
        public: true,
        status: {
          "Win": "stable",
-@@ -453,6 +455,7 @@
+@@ -494,6 +495,7 @@
      },
      {
        name: "AIPromptAPIMultimodalInput",
@@ -24,7 +16,7 @@
        status: {
          "Win": "stable",
          "Mac": "stable",
-@@ -507,7 +510,7 @@
+@@ -548,7 +550,7 @@
        origin_trial_feature_name: "AIProofreaderAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -33,7 +25,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -522,7 +525,7 @@
+@@ -563,7 +565,7 @@
        origin_trial_feature_name: "AIRewriterAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -42,7 +34,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -531,6 +534,7 @@
+@@ -572,6 +574,7 @@
      },
      {
        name: "AISummarizationAPI",
@@ -50,7 +42,7 @@
        status: {
          "Win": "stable",
          "Mac": "stable",
-@@ -565,7 +569,7 @@
+@@ -606,7 +609,7 @@
        origin_trial_feature_name: "AIWriterAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,

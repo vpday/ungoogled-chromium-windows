@@ -45,7 +45,7 @@
        "search_url": "https://www.ecosia.org/search?q={searchTerms}",
        "suggest_url": "https://ac.ecosia.org?q={searchTerms}&mkt={language}&type=list&language={language}",
        "new_tab_url": "https://www.ecosia.org/newtab/",
-@@ -216,7 +216,7 @@
+@@ -201,7 +201,7 @@
        "search_url": "https://kagi.com/search?q={searchTerms}",
        "suggest_url": "https://kagisuggest.com/api/autosuggest?q={searchTerms}",
        "new_tab_url": "https://kagi.com/",
@@ -54,7 +54,7 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_KAGI",
        "type": "SEARCH_ENGINE_KAGI",
        "id": 115
-@@ -382,7 +382,7 @@
+@@ -367,7 +367,7 @@
      "qwant": {
        "name": "Qwant",
        "keyword": "qwant.com",
@@ -63,7 +63,7 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_QWANT",
        "search_url": "https://www.qwant.com/?q={searchTerms}",
        "suggest_url": "https://api.qwant.com/api/suggest/?q={searchTerms}",
-@@ -451,7 +451,7 @@
+@@ -436,7 +436,7 @@
      "startpage": {
        "name": "Startpage",
        "keyword": "startpage.com",

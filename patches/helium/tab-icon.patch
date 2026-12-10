@@ -56,7 +56,7 @@
  #include "ui/base/metadata/metadata_impl_macros.h"
  #include "ui/base/resource/resource_bundle.h"
  #include "ui/base/theme_provider.h"
-@@ -50,6 +52,8 @@ namespace {
+@@ -50,6 +52,8 @@
  namespace {
  
  constexpr int kAttentionIndicatorRadius = 3;
@@ -65,7 +65,7 @@
  constexpr int kLoadingAnimationStrokeWidthDp = 2;
  
  bool NetworkStateIsAnimated(tabs::TabNetworkState network_state) {
-@@ -126,7 +129,7 @@ void TabIcon::SetData(const tabs::TabDat
+@@ -127,7 +131,7 @@ void TabIcon::SetData(const tabs::TabDat
    SetIcon(data.favicon, data.should_themify_favicon);
    SetNetworkState(data.network_state);
    SetCrashed(data.is_crashed);
@@ -74,7 +74,7 @@
    has_tab_data_ = true;
  
    UpdateThrobber();
-@@ -194,12 +197,7 @@ void TabIcon::StepLoadingAnimation(const
+@@ -195,12 +199,7 @@ void TabIcon::StepLoadingAnimation(const
    }
  }
  
@@ -88,7 +88,7 @@
  
  void TabIcon::OnDiscardRingTreatmentEnabledChanged() {
    discard_ring_treatment_enabled_ =
-@@ -212,13 +210,8 @@ void TabIcon::OnDiscardRingTreatmentEnab
+@@ -213,13 +212,8 @@ void TabIcon::OnDiscardRingTreatmentEnab
      was_discard_indicator_shown_ = show_discard_indicator;
  
      // Directly set animations to their end states and do not animate.
@@ -104,7 +104,7 @@
      SchedulePaint();
    }
  }
-@@ -242,8 +235,9 @@ void TabIcon::OnPaint(gfx::Canvas* canva
+@@ -243,8 +237,9 @@ void TabIcon::OnPaint(gfx::Canvas* canva
    if (!GetShowingLoadingAnimation() && GetShowingAttentionIndicator() &&
        !should_display_crashed_favicon_) {
      PaintAttentionIndicatorAndIcon(canvas, GetIconToPaint(), icon_bounds);
@@ -116,7 +116,7 @@
    } else {
      MaybePaintFavicon(canvas, GetIconToPaint(), icon_bounds);
    }
-@@ -310,30 +304,46 @@ void TabIcon::PaintAttentionIndicatorAnd
+@@ -311,30 +306,46 @@ void TabIcon::PaintAttentionIndicatorAnd
    canvas->DrawCircle(circle_center, kAttentionIndicatorRadius, indicator_flags);
  }
  
@@ -187,7 +187,7 @@
  }
  
  void TabIcon::PaintLoadingAnimation(gfx::Canvas* canvas, gfx::Rect bounds) {
-@@ -389,8 +399,7 @@ void TabIcon::MaybePaintFavicon(gfx::Can
+@@ -390,8 +401,7 @@ void TabIcon::MaybePaintFavicon(gfx::Can
  
    std::unique_ptr<gfx::ScopedCanvas> scoped_canvas;
  
@@ -197,7 +197,7 @@
      scoped_canvas = std::make_unique<gfx::ScopedCanvas>(canvas);
      // The favicon is initially inset with the width of the loading-animation
      // stroke + an additional dp to create some visual separation.
-@@ -435,14 +444,6 @@ void TabIcon::MaybePaintFavicon(gfx::Can
+@@ -436,14 +446,6 @@ void TabIcon::MaybePaintFavicon(gfx::Can
    canvas->DrawImageInt(icon, 0, 0, bounds.width(), bounds.height(), bounds.x(),
                         bounds.y(), bounds.width(), bounds.height(),
                         /*filter=*/true);
@@ -212,7 +212,7 @@
  }
  
  bool TabIcon::GetNonDefaultFavicon() const {
-@@ -469,31 +470,12 @@ void TabIcon::SetDiscarded(bool discarde
+@@ -470,31 +472,12 @@ void TabIcon::SetDiscarded(bool discarde
        is_discarded_ && discard_ring_treatment_enabled_;
    if (was_discard_indicator_shown_ != show_discard_indicator) {
      was_discard_indicator_shown_ = show_discard_indicator;
@@ -249,7 +249,7 @@
  }
 --- a/chrome/browser/ui/views/tabs/tab/tab_icon.h
 +++ b/chrome/browser/ui/views/tabs/tab/tab_icon.h
-@@ -113,10 +113,11 @@ class TabIcon : public views::View, publ
+@@ -117,10 +117,11 @@ class TabIcon : public views::View, publ
                                        const gfx::ImageSkia& icon,
                                        const gfx::Rect& bounds);
  
@@ -265,7 +265,7 @@
  
    // Paint either the indeterimate throbber or progress indicator according to
    // current tab state.
-@@ -192,7 +193,7 @@ class TabIcon : public views::View, publ
+@@ -196,7 +197,7 @@ class TabIcon : public views::View, publ
  
    // Animation used when a tab is discarded so the favicon will partially
    // fade out

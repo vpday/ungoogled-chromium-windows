@@ -1,0 +1,42 @@
+--- a/components/ukm/ukm_recorder_impl.cc
++++ b/components/ukm/ukm_recorder_impl.cc
+@@ -221,8 +221,7 @@
+ }
+ 
+ void UkmRecorderImpl::EnableRecording() {
+-  recording_enabled_ = true;
+   OnRecorderParametersChanged();
+ }
+ 
+ void UkmRecorderImpl::DisableRecording() {
+--- a/components/ukm/ukm_service.cc
++++ b/components/ukm/ukm_service.cc
+@@ -51,10 +51,7 @@
+   while (!client_id) {
+     client_id = base::RandUint64();
+   }
+-  pref_service->SetUint64(prefs::kUkmClientId, client_id);
+ 
+-  // Also reset the session id counter.
+-  pref_service->SetInteger(prefs::kUkmSessionId, 0);
+   return client_id;
+ }
+ 
+@@ -74,7 +71,6 @@
+ int32_t LoadAndIncrementSessionId(PrefService* pref_service) {
+   int32_t session_id = pref_service->GetInteger(prefs::kUkmSessionId);
+   ++session_id;  // Increment session id, once per session.
+-  pref_service->SetInteger(prefs::kUkmSessionId, session_id);
+   return session_id;
+ }
+ 
+@@ -270,6 +266,9 @@
+   }
+ 
+   DVLOG(DebuggingLogLevel::Rare) << "UkmService::Constructor";
++  pref_service_->ClearPref(prefs::kUkmClientId);
++  pref_service_->ClearPref(prefs::kUkmSessionId);
++  pref_service_->ClearPref(prefs::kUkmUnsentLogStore);
+   reporting_service_.Initialize();
+ 
+   cloned_install_subscription_ = client->AddOnClonedInstallDetectedCallback(

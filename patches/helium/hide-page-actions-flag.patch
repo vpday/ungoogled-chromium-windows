@@ -1,7 +1,6 @@
 --- a/chrome/browser/ungoogled_flag_entries.h
 +++ b/chrome/browser/ungoogled_flag_entries.h
-@@ -156,5 +156,9 @@
-     {"energy-saver-fps-limit",
+@@ -153,4 +153,8 @@
       "Maximum frame rate for Energy Saver",
       "Configures the frame rate the browser is throttled to when Energy Saver is enabled. ungoogled-chromium flag.",
       kOsDesktop, MULTI_VALUE_TYPE(kEnergySaverFrameRateChoices)},
@@ -31,11 +30,10 @@
 +
  BASE_DECLARE_FEATURE(kAllowEyeDropperWGCScreenCapture);
  
- BASE_DECLARE_FEATURE(kCtrlTabMru);
+ BASE_DECLARE_FEATURE(kBrowserWindowListenerObservation);
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -490,8 +490,10 @@ void LocationBarView::Init() {
-   page_action_container_ =
+@@ -533,6 +533,8 @@ void LocationBarView::Init() {
        AddChildView(std::make_unique<page_actions::PageActionContainerView>(
            page_action_items, page_actions::PageActionPropertiesProvider(),
            page_action_params));
@@ -44,4 +42,3 @@
    if (base::FeatureList::IsEnabled(
            omnibox::kComposeboxPersistentAimButtonOmnibox)) {
      if (auto* ai_mode_page_action_view =
-             page_action_container_->GetPageActionView(kActionAiMode)) {

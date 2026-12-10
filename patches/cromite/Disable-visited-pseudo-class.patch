@@ -1,6 +1,6 @@
 --- a/components/visitedlink/browser/visitedlink_writer.cc
 +++ b/components/visitedlink/browser/visitedlink_writer.cc
-@@ -233,7 +233,7 @@
+@@ -235,7 +235,7 @@ VisitedLinkWriter::VisitedLinkWriter(con
      : browser_context_(browser_context),
        delegate_(delegate),
        listener_(std::make_unique<VisitedLinkEventListener>(browser_context)),
@@ -9,7 +9,7 @@
  
  VisitedLinkWriter::VisitedLinkWriter(Listener* listener,
                                       VisitedLinkDelegate* delegate,
-@@ -243,10 +243,10 @@
+@@ -245,10 +245,10 @@ VisitedLinkWriter::VisitedLinkWriter(Lis
                                       int32_t default_table_size)
      : delegate_(delegate),
        listener_(listener),
@@ -22,7 +22,7 @@
    DCHECK(listener_);
  }
  
-@@ -316,45 +316,8 @@
+@@ -318,46 +318,8 @@ void VisitedLinkWriter::AddURL(const GUR
  }
  
  VisitedLinkWriter::Hash VisitedLinkWriter::TryToAddURL(const GURL& url) {
@@ -61,8 +61,9 @@
 -  // This can happen if we get thousands of new URLs and something causes
 -  // the table resizing to fail. This check prevents a hang in that case. Note
 -  // that this is *not* the resize limit, this is just a sanity check.
--  if (used_items_ / 8 > table_length_ / 10)
+-  if (used_items_ / 8 > table_length() / 10) {
 -    return kNullHash;  // Table is more than 80% full.
+-  }
 -
 -  return AddFingerprint(fingerprint, true);
 +  (void)url;
@@ -70,7 +71,7 @@
  }
  
  void VisitedLinkWriter::PostIOTask(const base::Location& from_here,
-@@ -1022,7 +985,6 @@
+@@ -1019,7 +981,6 @@ bool VisitedLinkWriter::RebuildTableFrom
  
    // TODO(brettw) make sure we have reasonable salt!
    table_builder_ = new TableBuilder(this, salt_);
@@ -80,7 +81,7 @@
  
 --- a/components/visitedlink/common/visitedlink_common.cc
 +++ b/components/visitedlink/common/visitedlink_common.cc
-@@ -76,36 +76,8 @@ bool VisitedLinkCommon::IsVisited(const GURL& link_url,
+@@ -76,37 +76,8 @@ bool VisitedLinkCommon::IsVisited(const
  }
  
  bool VisitedLinkCommon::IsVisited(Fingerprint fingerprint) const {
@@ -106,8 +107,9 @@
 -    // the next position.
 -    collision_count++;
 -    cur_hash++;
--    if (cur_hash == table_length_)
+-    if (cur_hash == table_length()) {
 -      cur_hash = 0;
+-    }
 -    if (cur_hash == first_hash) {
 -      // Wrapped around and didn't find an empty space, this means we're in an
 -      // infinite loop because AddFingerprint didn't do its job resizing.

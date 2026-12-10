@@ -10,7 +10,7 @@
  // See note at top of file about why adding LoadFlags is often a bad idea.
 --- a/net/dns/dns_http_attempt.cc
 +++ b/net/dns/dns_http_attempt.cc
-@@ -176,7 +176,7 @@ DnsHTTPAttempt::DnsHTTPAttempt(base::WeakPtr<ResolveContext> resolve_context,
+@@ -176,7 +176,7 @@ DnsHTTPAttempt::DnsHTTPAttempt(base::Wea
    // avoid deadlock and enable the use of preconfigured IP addresses.
    request_->SetSecureDnsPolicy(SecureDnsPolicy::kBootstrap);
    request_->SetLoadFlags(request_->load_flags() | LOAD_DISABLE_CACHE |
@@ -21,7 +21,7 @@
  }
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -515,6 +515,7 @@ void URLRequestHttpJob::Start() {
+@@ -483,6 +483,7 @@ void URLRequestHttpJob::Start() {
    // fields in the referrer.
    GURL referrer(request_->referrer());
  
@@ -29,7 +29,7 @@
    // Our consumer should have made sure that this is a safe referrer (e.g. via
    // URLRequestJob::ComputeReferrerForPolicy).
    if (referrer.is_valid()) {
-@@ -522,11 +523,14 @@ void URLRequestHttpJob::Start() {
+@@ -490,11 +491,14 @@ void URLRequestHttpJob::Start() {
      request_info_.extra_headers.SetHeader(HttpRequestHeaders::kReferer,
                                            referer_value);
    }
@@ -44,7 +44,7 @@
  
    AddExtraHeaders();
  
-@@ -781,10 +785,10 @@ void URLRequestHttpJob::StartTransactionInternal() {
+@@ -763,10 +767,10 @@ void URLRequestHttpJob::StartTransaction
  void URLRequestHttpJob::AddExtraHeaders() {
    request_info_.extra_headers.SetAcceptEncodingIfMissing(
        request()->url(), request()->accepted_stream_types(),

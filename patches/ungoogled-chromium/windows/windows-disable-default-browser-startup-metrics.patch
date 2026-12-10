@@ -1,6 +1,6 @@
 --- a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
 +++ b/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
-@@ -106,7 +106,6 @@
+@@ -102,7 +102,6 @@
  #include "base/win/registry.h"
  #include "base/win/scoped_handle.h"
  #include "base/win/windows_version.h"
@@ -8,7 +8,7 @@
  #include "chrome/browser/metrics/key_credential_manager_support_reporter_win.h"
  #include "chrome/browser/shell_integration_win.h"
  #include "chrome/browser/win/cloud_synced_folder_checker.h"
-@@ -947,18 +946,10 @@
+@@ -954,18 +953,10 @@ void RecordStartupMetrics() {
    // Record whether Chrome is the default browser or not.
    // Disabled on Linux due to hanging browser tests, see crbug.com/40770414.
  #if !BUILDFLAG(IS_LINUX)

@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -1066,7 +1066,7 @@
+@@ -1097,7 +1097,7 @@
        // embed camera and microphone permission request controls directly in the page.
        // https://chromestatus.com/feature/5153829504024576
        name: "CameraAndMicrophoneElements",
@@ -9,7 +9,7 @@
        public: true,
      },
      {
-@@ -3569,7 +3569,7 @@
+@@ -3604,7 +3604,7 @@
      {
        // Tracking bug for the implementation: https://crbug.com/430204832
        name: "GeolocationElement",
@@ -18,7 +18,7 @@
        public: true,
      },
      {
-@@ -4025,12 +4025,7 @@
+@@ -4077,12 +4077,7 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -32,7 +32,7 @@
        public: true,
      },
      {
-@@ -7194,7 +7189,7 @@
+@@ -7346,7 +7341,7 @@
      },
      {
        name: "UserMediaElement",
@@ -41,7 +41,7 @@
        public: true,
      },
      {
-@@ -7202,6 +7197,7 @@
+@@ -7354,6 +7349,7 @@
        // the 'type' attribute carried over from older permission element
        // implementations).
        name: "UserMediaElementLegacy",
@@ -49,7 +49,7 @@
        // By mapping this new flag to the existing "UserMediaElement" origin
        // trial name, both features can be evaluated concurrently during the
        // trial phase while preserving a partner-less-effort path for future
-@@ -7325,12 +7321,7 @@
+@@ -7488,12 +7484,7 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",

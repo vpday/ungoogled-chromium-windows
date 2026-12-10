@@ -19,3 +19,4 @@ target_os="win"
 use_v8_context_snapshot=true
 rust_sysroot_absolute="//third_party/rust-toolchain"
 rust_crubit_root="//third_party/rust-toolchain/crubit"
+use_alloc_token=false

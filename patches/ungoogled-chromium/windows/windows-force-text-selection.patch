@@ -1,16 +1,14 @@
-diff --git a/third_party/blink/renderer/core/dom/node.cc b/third_party/blink/renderer/core/dom/node.cc
-index 9f8e1a2b3c4..1a2b3c4d5e6 100644
 --- a/third_party/blink/renderer/core/dom/node.cc
 +++ b/third_party/blink/renderer/core/dom/node.cc
-@@ -79,6 +79,7 @@
- #include "third_party/blink/renderer/core/dom/tree_scope_adopter.h"
- #include "third_party/blink/renderer/core/dom/user_action_element_set.h"
+@@ -81,6 +81,7 @@
+ #include "third_party/blink/renderer/core/editing/editing_behavior.h"
  #include "third_party/blink/renderer/core/editing/editing_utilities.h"
+ #include "third_party/blink/renderer/core/editing/editor.h"
 +#include "third_party/blink/renderer/core/editing/frame_selection.h"
  #include "third_party/blink/renderer/core/editing/markers/document_marker_controller.h"
  #include "third_party/blink/renderer/core/editing/serializers/serialization.h"
  #include "third_party/blink/renderer/core/event_target_names.h"
-@@ -2005,6 +2006,10 @@ bool Node::CanStartSelection() const {
+@@ -2091,6 +2092,10 @@ bool Node::CanStartSelection() const {
    if (IsEditable(*this)) {
      return true;
    }
@@ -21,11 +19,9 @@ index 9f8e1a2b3c4..1a2b3c4d5e6 100644
  
    if (GetLayoutObject()) {
      const ComputedStyle& style = GetLayoutObject()->Style();
-diff --git a/third_party/blink/renderer/core/editing/dom_selection.cc b/third_party/blink/renderer/core/editing/dom_selection.cc
-index 70d6fd8e898..6e173848a24 100644
 --- a/third_party/blink/renderer/core/editing/dom_selection.cc
 +++ b/third_party/blink/renderer/core/editing/dom_selection.cc
-@@ -361,8 +361,13 @@ void DomSelection::collapseToStart(ExceptionState& exception_state) {
+@@ -357,8 +357,13 @@ void DomSelection::collapseToStart(Excep
  }
  
  void DomSelection::empty() {
@@ -40,7 +36,7 @@ index 70d6fd8e898..6e173848a24 100644
  }
  
  // https://www.w3.org/TR/selection-api/#dom-selection-setbaseandextent
-@@ -741,8 +746,13 @@ void DomSelection::removeRange(Range* range, ExceptionState& exception_state) {
+@@ -737,8 +742,13 @@ void DomSelection::removeRange(Range* ra
  }
  
  void DomSelection::removeAllRanges() {
@@ -55,11 +51,9 @@ index 70d6fd8e898..6e173848a24 100644
  }
  
  void DomSelection::addRange(Range* new_range) {
-diff --git a/third_party/blink/renderer/core/editing/frame_selection.cc b/third_party/blink/renderer/core/editing/frame_selection.cc
-index 11223344556..22334455667 100644
 --- a/third_party/blink/renderer/core/editing/frame_selection.cc
 +++ b/third_party/blink/renderer/core/editing/frame_selection.cc
-@@ -725,6 +725,7 @@ void FrameSelection::Clear() {
+@@ -726,6 +726,7 @@ void FrameSelection::Clear() {
    SetSelectionAndEndTyping(SelectionInDomTree());
    is_handle_visible_ = false;
    is_directional_ = ShouldAlwaysUseDirectionalSelection(frame_);
@@ -67,7 +61,7 @@ index 11223344556..22334455667 100644
  }
  
  bool FrameSelection::SelectionHasFocus() const {
-@@ -1379,6 +1380,12 @@ String FrameSelection::SelectedTextForClipboard() const {
+@@ -1407,6 +1408,12 @@ String FrameSelection::SelectedTextForCl
                   .Build());
  }
  
@@ -80,8 +74,6 @@ index 11223344556..22334455667 100644
  bool FrameSelection::HasVisibleText() const {
    const EphemeralRange range =
        ComputeVisibleSelectionInDomTree().ToNormalizedEphemeralRange();
-diff --git a/third_party/blink/renderer/core/editing/frame_selection.h b/third_party/blink/renderer/core/editing/frame_selection.h
-index 33445566778..44556677889 100644
 --- a/third_party/blink/renderer/core/editing/frame_selection.h
 +++ b/third_party/blink/renderer/core/editing/frame_selection.h
 @@ -256,6 +256,12 @@ class CORE_EXPORT FrameSelection final
@@ -105,8 +97,6 @@ index 33445566778..44556677889 100644
  
    // Controls text granularity used to adjust the selection's extent in
    // moveRangeSelectionExtent.
-diff --git a/third_party/blink/renderer/core/editing/iterators/text_iterator.cc b/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
-index 05d44af8c2a..d74c3f689e1 100644
 --- a/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
 +++ b/third_party/blink/renderer/core/editing/iterators/text_iterator.cc
 @@ -39,6 +39,8 @@
@@ -118,7 +108,7 @@ index 05d44af8c2a..d74c3f689e1 100644
  #include "third_party/blink/renderer/core/frame/local_frame_view.h"
  #include "third_party/blink/renderer/core/frame/web_feature.h"
  #include "third_party/blink/renderer/core/html/forms/html_input_element.h"
-@@ -392,7 +394,11 @@ void TextIteratorAlgorithm<Strategy>::Advance() {
+@@ -392,7 +394,11 @@ void TextIteratorAlgorithm<Strategy>::Ad
  
        // Handle the current node according to its type.
        if (iteration_progress_ < kHandledNode) {
@@ -131,11 +121,9 @@ index 05d44af8c2a..d74c3f689e1 100644
            auto* html_element = DynamicTo<HTMLElement>(*node_);
            if (layout_object->IsText() &&
                node_->getNodeType() ==
-diff --git a/third_party/blink/renderer/core/editing/selection_controller.cc b/third_party/blink/renderer/core/editing/selection_controller.cc
-index e131df5fed5..ec96af17b30 100644
 --- a/third_party/blink/renderer/core/editing/selection_controller.cc
 +++ b/third_party/blink/renderer/core/editing/selection_controller.cc
-@@ -162,6 +162,10 @@ void MarkSelectionEndpointsForRepaint(const SelectionInFlatTree& selection) {
+@@ -168,6 +168,10 @@ void MarkSelectionEndpointsForRepaint(co
  }
  
  bool IsNonSelectable(const Node* node) {
@@ -146,7 +134,7 @@ index e131df5fed5..ec96af17b30 100644
    LayoutObject* layout_object = node ? node->GetLayoutObject() : nullptr;
    return layout_object && !layout_object->IsSelectable();
  }
-@@ -660,7 +664,12 @@ WebInputEventResult SelectionController::UpdateSelectionForMouseDrag(
+@@ -685,7 +689,12 @@ WebInputEventResult SelectionController:
    // done in handleMousePressEvent, but not if the mouse press was on an
    // existing selection.
  
@@ -159,7 +147,7 @@ index e131df5fed5..ec96af17b30 100644
        DispatchSelectStart(target) != DispatchEventResult::kNotCanceled) {
      return WebInputEventResult::kHandledApplication;
    }
-@@ -730,13 +739,18 @@ bool SelectionController::UpdateSelectionForMouseDownDispatchingSelectStart(
+@@ -757,14 +766,19 @@ bool SelectionController::UpdateSelectio
        return false;
      }
    }
@@ -169,18 +157,19 @@ index e131df5fed5..ec96af17b30 100644
 +      mouse_down_may_start_select_;
 +
 +  if (!force_unlocked && target_node && target_node->GetLayoutObject() &&
-       !target_node->GetLayoutObject()->IsSelectable())
+       !target_node->GetLayoutObject()->IsSelectable()) {
      return false;
+   }
  
    {
      SelectionInFlatTree::InvalidSelectionResetter resetter(selection);
--    if (DispatchSelectStart(target_node) != DispatchEventResult::kNotCanceled)
+-    if (DispatchSelectStart(target_node) != DispatchEventResult::kNotCanceled) {
 +    if (!force_unlocked &&
-+        DispatchSelectStart(target_node) != DispatchEventResult::kNotCanceled)
++        DispatchSelectStart(target_node) != DispatchEventResult::kNotCanceled) {
        return false;
+     }
    }
- 
-@@ -774,8 +788,12 @@ bool SelectionController::SelectClosestWordFromHitTestResult(
+@@ -804,8 +818,12 @@ bool SelectionController::SelectClosestW
      SelectInputEventType select_input_event_type) {
    Node* const inner_node = result.InnerPossiblyPseudoNode();
  
@@ -189,12 +178,12 @@ index e131df5fed5..ec96af17b30 100644
 +      mouse_down_may_start_select_;
 +
    if (!inner_node || !inner_node->GetLayoutObject() ||
--      !inner_node->GetLayoutObject()->IsSelectable())
-+      (!force_unlocked && !inner_node->GetLayoutObject()->IsSelectable()))
+-      !inner_node->GetLayoutObject()->IsSelectable()) {
++      (!force_unlocked && !inner_node->GetLayoutObject()->IsSelectable())) {
      return false;
+   }
  
-   // Special-case image local offset to always be zero, to avoid triggering
-@@ -1171,11 +1189,32 @@ bool SelectionController::HandleMousePressEvent(
+@@ -1220,11 +1238,32 @@ bool SelectionController::HandleMousePre
      const MouseEventWithHitTestResults& event) {
    TRACE_EVENT0("blink", "SelectionController::handleMousePressEvent");
  
@@ -230,10 +219,10 @@ index e131df5fed5..ec96af17b30 100644
    // Don't start selection when clicking an activation-behavior pseudo-element
    // (e.g. ::scroll-marker, ::interest-button). These act as interactive
    // controls and clearing the selection on mousedown already happens in
-@@ -1216,8 +1255,16 @@ WebInputEventResult SelectionController::HandleMouseDraggedEvent(
- 
-   if (!Selection().IsAvailable())
+@@ -1268,8 +1307,16 @@ WebInputEventResult SelectionController:
+   if (!Selection().IsAvailable()) {
      return WebInputEventResult::kNotHandled;
+   }
 +  const bool force_unlocked =
 +      frame_->Selection().IsForceTextSelectionActive() ||
 +      mouse_down_may_start_select_;
@@ -248,9 +237,9 @@ index e131df5fed5..ec96af17b30 100644
      HitTestLocation location(mouse_down_pos);
      HitTestResult result(request, location);
      frame_->GetDocument()->GetLayoutView()->HitTest(location, result);
-@@ -1238,8 +1285,16 @@ void SelectionController::UpdateSelectionForMouseDrag(
-   if (!layout_view)
+@@ -1292,8 +1339,16 @@ void SelectionController::UpdateSelectio
      return;
+   }
  
 -  HitTestRequest request(HitTestRequest::kReadOnly | HitTestRequest::kActive |
 -                         HitTestRequest::kMove);
@@ -267,11 +256,9 @@ index e131df5fed5..ec96af17b30 100644
    HitTestLocation location(
        view->ConvertFromRootFrame(last_known_mouse_position_in_root_frame));
    HitTestResult result(request, location);
-diff --git a/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc b/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
-index 55667788990..66778899001 100644
 --- a/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
 +++ b/third_party/blink/renderer/core/editing/serializers/styled_markup_serializer.cc
-@@ -42,6 +42,8 @@
+@@ -45,6 +45,8 @@
  #include "third_party/blink/renderer/core/editing/visible_selection.h"
  #include "third_party/blink/renderer/core/editing/visible_units.h"
  #include "third_party/blink/renderer/core/execution_context/execution_context.h"
@@ -280,7 +267,7 @@ index 55667788990..66778899001 100644
  #include "third_party/blink/renderer/core/html/forms/html_text_area_element.h"
  #include "third_party/blink/renderer/core/html/html_body_element.h"
  #include "third_party/blink/renderer/core/html/html_dlist_element.h"
-@@ -478,7 +480,11 @@ bool StyledMarkupTraverser<Strategy>::Traverse(
+@@ -477,7 +479,11 @@ Node* StyledMarkupTraverser<Strategy>::T
          continue;
        }
        bool should_skip_unselectable_node = false;
@@ -293,11 +280,9 @@ index 55667788990..66778899001 100644
            !n->GetLayoutObject()->IsSelectable()) {
          should_skip_unselectable_node = !IsSelectableOrHasSelectableDescendants(
              *n, has_selectable_descendants);
-diff --git a/third_party/blink/renderer/core/editing/visible_units.cc b/third_party/blink/renderer/core/editing/visible_units.cc
-index 77889900112..88990011223 100644
 --- a/third_party/blink/renderer/core/editing/visible_units.cc
 +++ b/third_party/blink/renderer/core/editing/visible_units.cc
-@@ -1089,6 +1089,10 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+@@ -1085,6 +1085,10 @@ static bool IsVisuallyEquivalentCandidat
    if (DisplayLockUtilities::LockedAncestorPreventingPaint(*layout_object))
      return false;
  
@@ -308,7 +293,7 @@ index 77889900112..88990011223 100644
    if (layout_object->IsBR()) {
      // TODO(leviw) The condition should be
      // anchor_type_ == PositionAnchorType::kBeforeAnchor, but for now we
-@@ -1099,11 +1103,12 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+@@ -1095,11 +1099,12 @@ static bool IsVisuallyEquivalentCandidat
        return false;
      const Node* parent = Strategy::Parent(*anchor_node);
      return parent->GetLayoutObject() &&
@@ -323,7 +308,7 @@ index 77889900112..88990011223 100644
  
    if (layout_object->IsSVG()) {
      // We don't consider SVG elements are contenteditable except for
-@@ -1119,14 +1124,14 @@ bool IsVisuallyEquivalentCandidateAlgorithm(
+@@ -1115,14 +1120,14 @@ static bool IsVisuallyEquivalentCandidat
        return false;
      const Node* parent = Strategy::Parent(*anchor_node);
      return parent->GetLayoutObject() &&
@@ -340,11 +325,9 @@ index 77889900112..88990011223 100644
      return false;
  
    if (layout_object->IsLayoutBlockFlow() || layout_object->IsFlexibleBox() ||
-diff --git a/third_party/blink/renderer/core/highlight/highlight_style_utils.cc b/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
-index fe989abb75e..a0ebdb28541 100644
 --- a/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
 +++ b/third_party/blink/renderer/core/highlight/highlight_style_utils.cc
-@@ -365,8 +365,12 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
+@@ -365,8 +365,12 @@ Color HighlightStyleUtils::HighlightBack
      bool is_read_back_allowed_rendering,
      SearchTextIsActiveMatch search_text_is_active_match,
      const AtomicString& pseudo_argument) {
@@ -358,7 +341,7 @@ index fe989abb75e..a0ebdb28541 100644
        return Color::kTransparent;
      }
    }
-@@ -384,6 +388,10 @@ Color HighlightStyleUtils::HighlightBackgroundColor(
+@@ -384,6 +388,10 @@ Color HighlightStyleUtils::HighlightBack
        return result.BlendWithWhite();
      }
      if (result.IsFullyTransparent()) {
@@ -369,11 +352,9 @@ index fe989abb75e..a0ebdb28541 100644
        return Color::kTransparent;
      }
      if (UseDefaultHighlightColors(pseudo_style, pseudo,
-diff --git a/third_party/blink/renderer/core/input/event_handler.cc b/third_party/blink/renderer/core/input/event_handler.cc
-index b87c4ea1247..40b5d362ad1 100644
 --- a/third_party/blink/renderer/core/input/event_handler.cc
 +++ b/third_party/blink/renderer/core/input/event_handler.cc
-@@ -871,7 +871,14 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
+@@ -871,7 +871,14 @@ WebInputEventResult EventHandler::Handle
    if (!frame_->View())
      return WebInputEventResult::kNotHandled;
  
@@ -389,7 +370,7 @@ index b87c4ea1247..40b5d362ad1 100644
    // Save the document point we generate in case the window coordinate is
    // invalidated by what happens when we dispatch the event.
    PhysicalOffset document_point = frame_->View()->ConvertFromRootFrame(
-@@ -1008,14 +1015,22 @@ WebInputEventResult EventHandler::HandleMousePressEvent(
+@@ -1009,14 +1016,22 @@ WebInputEventResult EventHandler::Handle
    if (PassMousePressEventToScrollbar(mev))
      event_result = WebInputEventResult::kHandledSystem;
  
@@ -416,7 +397,7 @@ index b87c4ea1247..40b5d362ad1 100644
    }
  
    if (mev.GetHitTestResult().InnerNode() &&
-@@ -1137,10 +1152,16 @@ WebInputEventResult EventHandler::HandleMouseMoveOrLeaveEvent(
+@@ -1138,10 +1153,16 @@ WebInputEventResult EventHandler::Handle
      return WebInputEventResult::kHandledSystem;
    }
  
@@ -433,7 +414,7 @@ index b87c4ea1247..40b5d362ad1 100644
  
    // Treat any mouse move events as readonly if the user is currently touching
    // the screen.
-@@ -1315,7 +1336,13 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
+@@ -1316,7 +1337,13 @@ WebInputEventResult EventHandler::Handle
  
    // Mouse events simulated from touch should not hit-test again.
    DCHECK(!mouse_event.FromTouch());
@@ -447,7 +428,7 @@ index b87c4ea1247..40b5d362ad1 100644
    HitTestRequest request(hit_type);
    MouseEventWithHitTestResults mev = GetMouseEventTarget(request, mouse_event);
    LocalFrame* subframe = event_handling_util::GetTargetSubframe(mev);
-@@ -1329,11 +1356,13 @@ WebInputEventResult EventHandler::HandleMouseReleaseEvent(
+@@ -1330,11 +1357,13 @@ WebInputEventResult EventHandler::Handle
                                                              *frame_)) {
      event_result = WebInputEventResult::kHandledSuppressed;
    } else {
@@ -463,11 +444,9 @@ index b87c4ea1247..40b5d362ad1 100644
    }
    scroll_manager_->ClearResizeScrollableArea(false);
  
-diff --git a/third_party/blink/renderer/core/input/mouse_event_manager.cc b/third_party/blink/renderer/core/input/mouse_event_manager.cc
-index db8237277b2..5330ec27771 100644
 --- a/third_party/blink/renderer/core/input/mouse_event_manager.cc
 +++ b/third_party/blink/renderer/core/input/mouse_event_manager.cc
-@@ -799,7 +799,14 @@ DragHandlingResult MouseEventManager::HandleDragDropIfPossible(
+@@ -806,7 +806,14 @@ DragHandlingResult MouseEventManager::Ha
        modifiers | WebInputEvent::Modifiers::kLeftButtonDown |
            WebInputEvent::Modifiers::kIsCompatibilityEventForTouch,
        base::TimeTicks::Now(), pointer_id);
@@ -483,7 +462,7 @@ index db8237277b2..5330ec27771 100644
    MouseEventWithHitTestResults mev =
        event_handling_util::PerformMouseEventHitTest(frame_, request,
                                                      mouse_drag_event);
-@@ -939,7 +946,14 @@ DragHandlingResult MouseEventManager::HandleDrag(
+@@ -954,7 +961,14 @@ DragHandlingResult MouseEventManager::Ha
    }
  
    if (mouse_down_may_start_drag_) {

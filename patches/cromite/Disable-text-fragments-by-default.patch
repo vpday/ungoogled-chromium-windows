@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/prefs/prefs_tab_helper.cc
 +++ b/chrome/browser/ui/prefs/prefs_tab_helper.cc
-@@ -410,7 +410,7 @@ void PrefsTabHelper::RegisterProfilePrefs(
+@@ -422,7 +422,7 @@ void PrefsTabHelper::RegisterProfilePref
        prefs::kEnableReferrers,
        !base::FeatureList::IsEnabled(features::kNoReferrers));
    registry->RegisterBooleanPref(prefs::kEnableEncryptedMedia, true);

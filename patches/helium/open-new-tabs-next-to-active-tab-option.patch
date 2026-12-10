@@ -1,7 +1,6 @@
 --- a/chrome/browser/ungoogled_flag_entries.h
 +++ b/chrome/browser/ungoogled_flag_entries.h
-@@ -160,5 +160,9 @@
-     {"hide-page-actions",
+@@ -157,4 +157,8 @@
       "Hide all page actions",
       "Hides all page actions at the end of address bar. This includes: bookmark star, page zoom, PWA install/open, local file access, and more. ungoogled-chromium flag.",
       kOsDesktop, FEATURE_VALUE_TYPE(features::kHeliumHidePageActions)},
@@ -12,7 +11,7 @@
  #endif  // CHROME_BROWSER_UNGOOGLED_FLAG_ENTRIES_H_
 --- a/chrome/common/pref_names.h
 +++ b/chrome/common/pref_names.h
-@@ -601,6 +601,11 @@ inline constexpr char
+@@ -494,6 +494,11 @@ inline constexpr char kOOMKillsDailySamp
  
  // A boolean pref set to true if a Home button to open the Home pages should be
  // visible on the toolbar.
@@ -26,7 +25,7 @@
  // A boolean pref set to true if the Forward button should be visible on the
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
-@@ -122,6 +122,8 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -122,6 +122,8 @@ void RegisterBrowserUserPrefs(user_prefs
    registry->RegisterIntegerPref(prefs::kSessionRestoreInfoBarTimesShown, 0);
  #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
  
@@ -37,19 +36,18 @@
    registry->RegisterBooleanPref(prefs::kShowHomeButton, false,
 --- a/chrome/browser/ui/tabs/tab_strip_model.cc
 +++ b/chrome/browser/ui/tabs/tab_strip_model.cc
-@@ -89,8 +89,11 @@
- #include "chrome/browser/web_applications/policy/web_app_policy_manager.h"
- #include "chrome/browser/web_applications/web_app_provider.h"
- #include "chrome/browser/web_applications/web_app_tab_helper.h"
+@@ -86,7 +86,10 @@
+ #include "chrome/browser/ui/web_applications/web_app_dialog_utils.h"
+ #include "chrome/browser/ui/web_applications/web_app_launch_utils.h"
+ #include "chrome/browser/ui/web_applications/web_app_tabbed_utils.h"
 +#include "base/command_line.h"
  #include "chrome/common/chrome_features.h"
 +#include "chrome/common/pref_names.h"
 +#include "components/prefs/pref_service.h"
- #include "chrome/common/webui_url_constants.h"
  #include "chrome/grit/generated_resources.h"
  #include "components/commerce/core/commerce_utils.h"
  #include "components/content_settings/core/browser/host_content_settings_map.h"
-@@ -1841,7 +1844,23 @@ void TabStripModel::AddTab(std::unique_ptr<tabs::TabModel> tab,
+@@ -1904,7 +1907,23 @@ void TabStripModel::AddTab(std::unique_p
      // For all other types, respect what was passed to us, normalizing -1s and
      // values that are too large.
      if (index < 0 || index > count()) {

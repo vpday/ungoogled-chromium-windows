@@ -1,6 +1,6 @@
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -12226,6 +12226,9 @@ Check your passwords anytime in <ph name
+@@ -11528,6 +11528,9 @@ Check your passwords anytime in <ph name
          <message name="IDS_TAB_CXMENU_CLOSETABSBELOW" desc="The label of the 'Close Tabs Below' Tab context menu item.">
            Close tabs below
          </message>
@@ -10,7 +10,7 @@
          <message name="IDS_TAB_CXMENU_CLOSEALLTABS" desc="The label of the 'Close All Tabs' Tab context menu item.">
            Close all tabs
          </message>
-@@ -12357,6 +12360,9 @@ Check your passwords anytime in <ph name
+@@ -11664,6 +11667,9 @@ Check your passwords anytime in <ph name
          <message name="IDS_TAB_CXMENU_CLOSETABSBELOW" desc="In Title Case: The label of the 'Close Tabs Below' Tab context menu item.">
            Close Tabs Below
          </message>
@@ -22,7 +22,7 @@
          </message>
 --- a/chrome/browser/ui/tabs/tab_menu_model.cc
 +++ b/chrome/browser/ui/tabs/tab_menu_model.cc
-@@ -656,6 +656,19 @@ void TabMenuModel::Build(int index) {
+@@ -696,6 +696,19 @@ void TabMenuModel::Build(tabs::TabHandle
                        IDS_TAB_CXMENU_CLOSEOTHERTABS);
  
    if (showing_vertical_tabs) {
@@ -36,7 +36,7 @@
 +
 +  SetEnabledAt(GetItemCount() - 1,
 +               tab_strip_->IsContextMenuCommandEnabled(
-+                   index, TabStripModel::CommandCloseTabsToLeft));
++                   context_tab, TabStripModel::CommandCloseTabsToLeft));
 +
 +  if (showing_vertical_tabs) {
      AddItemWithStringId(TabStripModel::CommandCloseTabsToRight,
@@ -44,13 +44,15 @@
    } else {
 --- a/chrome/browser/ui/tabs/tab_strip_model.cc
 +++ b/chrome/browser/ui/tabs/tab_strip_model.cc
-@@ -2778,4 +2778,5 @@ bool TabStripModel::IsContextMenuCommandEnabled(
+@@ -2968,6 +2968,7 @@ bool TabStripModel::IsContextMenuCommand
+     }
+ 
      case CommandCloseOtherTabs:
 +    case CommandCloseTabsToLeft:
      case CommandCloseTabsToRight: {
        return HasTabsClosedByCommand(context_tab, command_id);
      }
-@@ -2944,6 +2945,7 @@ void TabStripModel::ExecuteContextMenuCommand(int context_index,
+@@ -3259,6 +3260,7 @@ void TabStripModel::ExecuteContextMenuCo
        break;
      }
  
@@ -58,7 +60,7 @@
      case CommandCloseTabsToRight: {
        base::UmaHistogramCounts1000(
            "Tab.ContextMenu.CloseTabsToRight.SelectedTabsCount",
-@@ -3901,7 +3903,8 @@ std::vector<tabs::TabHandle> TabStripModel::GetTabsClosedByCommand(
+@@ -4306,7 +4308,8 @@ std::vector<tabs::TabHandle> TabStripMod
      return {};
    }
  
@@ -68,7 +70,7 @@
          base::NotFatalUntil::M162);
  
    std::vector<tabs::TabHandle> tabs_to_close;
-@@ -3923,6 +3944,10 @@ std::vector<tabs::TabHandle> TabStripModel::GetTabsClosedByCommand(
+@@ -4328,6 +4331,10 @@ std::vector<tabs::TabHandle> TabStripMod
      }
  
      if (tab == invoked_tab || tab->IsPinned()) {

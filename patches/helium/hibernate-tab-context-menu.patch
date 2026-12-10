@@ -1,6 +1,6 @@
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -12205,6 +12205,12 @@ Check your passwords anytime in <ph name
+@@ -11507,6 +11507,12 @@ Check your passwords anytime in <ph name
          <message name="IDS_TAB_CXMENU_DUPLICATE" desc="The label of the 'Duplicate' Tab context menu item.">
            Duplicate
          </message>
@@ -13,7 +13,7 @@
          <message name="IDS_TAB_CXMENU_CLOSETAB" desc="The label of the tab context menu item for closing one or more tabs.">
            Close
          </message>
-@@ -12330,6 +12336,12 @@ Check your passwords anytime in <ph name
+@@ -11637,6 +11643,12 @@ Check your passwords anytime in <ph name
          <message name="IDS_TAB_CXMENU_DUPLICATE" desc="In Title Case: The label of the 'Duplicate' Tab context menu item.">
            Duplicate
          </message>
@@ -38,21 +38,20 @@
  
 --- a/chrome/browser/ui/tabs/tab_strip_model.h
 +++ b/chrome/browser/ui/tabs/tab_strip_model.h
-@@ -1121,7 +1121,11 @@ class TabStripModel {
-   // determine which indices the command applies to. Indices are sorted in
+@@ -1174,6 +1174,10 @@ class TabStripModel {
    // increasing order.
    std::vector<int> GetIndicesForCommand(int index) const;
-+
+ 
 +  // Returns the indices that will be discarded when executing the discard
 +  // command for the tab at |index|. Indices are sorted in increasing order.
 +  std::vector<int> GetIndicesDiscardedByCommand(int index) const;
- 
-   // Returns whether any tab would close when executing the command `id`
-   // (CommandCloseTabsToRight or CommandCloseOtherTabs) for `context_tab`.
-   bool HasTabsClosedByCommand(tabs::TabHandle context_tab,
++
+   // Returns sorted indices corresponding to `tabs`. Any tabs not present in
+   // this model are ignored.
+   std::vector<int> GetSortedIndicesForTabs(
 --- a/chrome/browser/ui/tabs/tab_strip_model.cc
 +++ b/chrome/browser/ui/tabs/tab_strip_model.cc
-@@ -45,8 +45,11 @@
+@@ -47,8 +47,11 @@
  #include "chrome/browser/extensions/tab_helper.h"
  #include "chrome/browser/glic/public/glic_enabling.h"
  #include "chrome/browser/lifetime/browser_shutdown.h"
@@ -62,9 +61,9 @@
  #include "chrome/browser/reading_list/reading_list_model_factory.h"
 +#include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
  #include "chrome/browser/resource_coordinator/tab_helper.h"
+ #include "chrome/browser/search/search.h"
  #include "chrome/browser/send_tab_to_self/send_tab_to_self_util.h"
- #include "chrome/browser/ui/bookmarks/bookmark_utils.h"
-@@ -95,6 +98,7 @@
+@@ -92,6 +95,7 @@
  #include "components/contextual_tasks/public/features.h"
  #include "components/feature_engagement/public/feature_constants.h"
  #include "components/omnibox/common/composebox_features.h"
@@ -72,7 +71,7 @@
  #include "components/reading_list/core/reading_list_model.h"
  #include "components/sessions/core/session_id.h"
  #include "components/split_tabs/split_tab_id.h"
-@@ -188,6 +192,56 @@ void RecordToggleFocusGroupMetrics(bool
+@@ -280,6 +284,56 @@ bool CanLockEphemeralGroupOnExit(
    }
  }
  
@@ -109,7 +108,7 @@
 +
 +  base::WeakPtr<performance_manager::PageNode> page_node =
 +      performance_manager::PerformanceManager::
-+        GetPrimaryPageNodeForWebContents(contents);
++          GetPrimaryPageNodeForWebContents(contents);
 +
 +  if (!page_node) {
 +    return nullptr;
@@ -129,13 +128,17 @@
  }  // namespace
  
  TabGroupModelFactory::TabGroupModelFactory() {
-@@ -2690,6 +2744,22 @@ bool TabStripModel::IsContextMenuCommand
+@@ -2893,6 +2947,26 @@ bool TabStripModel::IsContextMenuCommand
      case CommandReload:
        return delegate_->CanReload();
  
 +    case CommandDiscard: {
 +      auto* const eligibility_policy = GetDiscardEligibilityPolicy();
 +      if (!eligibility_policy) {
++        return false;
++      }
++      const int context_index = GetIndexOfTab(context_tab_ptr);
++      if (context_index == kNoTab) {
 +        return false;
 +      }
 +
@@ -152,13 +155,17 @@
      case CommandCloseOtherTabs:
      case CommandCloseTabsToRight: {
        return HasTabsClosedByCommand(context_tab, command_id);
-@@ -2869,6 +2939,28 @@ void TabStripModel::ExecuteContextMenuCo
+@@ -3135,6 +3209,32 @@ void TabStripModel::ExecuteContextMenuCo
        break;
      }
  
 +    case CommandDiscard: {
 +      auto* const eligibility_policy = GetDiscardEligibilityPolicy();
 +      if (!eligibility_policy) {
++        break;
++      }
++      const int context_index = GetIndexOfTab(context_tab_ptr);
++      if (context_index == kNoTab) {
 +        break;
 +      }
 +
@@ -181,7 +188,7 @@
      case CommandCloseTab: {
        base::UmaHistogramCounts1000("Tab.ContextMenu.CloseTab.SelectedTabsCount",
                                     selection_model_.size());
-@@ -3857,6 +3857,32 @@ std::vector<int> TabStripModel::GetIndic
+@@ -4128,6 +4228,32 @@ std::vector<int> TabStripModel::GetIndic
    return std::vector<int>(sel.begin(), sel.end());
  }
  
@@ -216,13 +223,15 @@
    tabs::TabInterface* tab = context_tab.Get();
 --- a/chrome/browser/ui/tabs/tab_menu_model.cc
 +++ b/chrome/browser/ui/tabs/tab_menu_model.cc
-@@ -643,6 +643,12 @@ void TabMenuModel::Build(int index) {
+@@ -681,6 +681,14 @@ void TabMenuModel::Build(tabs::TabHandle
    }
  #endif
  
 +  AddSeparator(ui::NORMAL_SEPARATOR);
++  const int hibernate_index = tab_strip_->GetIndexOfTab(context_tab_ptr);
 +  AddItemWithStringId(TabStripModel::CommandDiscard,
-+                      tab_strip_->IsTabInForeground(index)
++                      (hibernate_index != TabStripModel::kNoTab &&
++                       tab_strip_->IsTabInForeground(hibernate_index))
 +                          ? IDS_TAB_CXMENU_HIBERNATE_OTHER_TABS
 +                          : IDS_TAB_CXMENU_HIBERNATE);
 +
@@ -231,7 +240,7 @@
    AddItemWithStringId(TabStripModel::CommandCloseTab, IDS_TAB_CXMENU_CLOSETAB);
 --- a/chrome/browser/ui/performance_controls/memory_saver_chip_tab_helper.cc
 +++ b/chrome/browser/ui/performance_controls/memory_saver_chip_tab_helper.cc
-@@ -116,8 +116,9 @@ bool MemorySaverChipTabHelper::ComputeSh
+@@ -115,8 +115,9 @@ bool MemorySaverChipTabHelper::ComputeSh
  
  void MemorySaverChipTabHelper::ComputeChipState(
      content::NavigationHandle* navigation_handle) {
@@ -243,7 +252,7 @@
    bool const was_discarded = navigation_handle->ExistingDocumentWasDiscarded();
    std::optional<mojom::LifecycleUnitDiscardReason> const discard_reason =
        memory_saver::GetDiscardReason(navigation_handle->GetWebContents());
-@@ -126,7 +127,8 @@ void MemorySaverChipTabHelper::ComputeCh
+@@ -125,7 +126,8 @@ void MemorySaverChipTabHelper::ComputeCh
  
    if (!(is_memory_saver_mode_enabled_ && was_discarded &&
          (discard_reason == mojom::LifecycleUnitDiscardReason::PROACTIVE ||
@@ -255,7 +264,7 @@
    } else if (ComputeShouldEducateAboutMemorySavings()) {
 --- a/chrome/browser/ui/tab_ui_helper.cc
 +++ b/chrome/browser/ui/tab_ui_helper.cc
-@@ -395,7 +395,9 @@ bool TabUIHelper::ShouldShowDiscardStatu
+@@ -431,7 +431,9 @@ bool TabUIHelper::ShouldShowDiscardStatu
           (discard_reason.value() ==
                mojom::LifecycleUnitDiscardReason::PROACTIVE ||
            discard_reason.value() ==

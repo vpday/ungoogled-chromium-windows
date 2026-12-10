@@ -301,9 +301,9 @@ grep -E 'RUST_REVISION|CRUBIT_REVISION' build/src/tools/rust/update_rust.py
 ```
 
 2. Get commit date from `https://github.com/rust-lang/rust/commit/RUST_REVISION`
-   - Example: Revision `abc123...` corresponds to date `2026-10-16`
+   - Example: Revision `abc123...` corresponds to date `2026-10-30`
 
-3. Download `https://static.rust-lang.org/dist/2026-10-16/channel-rust-nightly.toml`. Use the matching `xz_hash` value from that manifest as the `sha256` in `downloads.ini` (this is the `.tar.xz` SHA-256, avoiding downloading every archive just to run `sha256sum`).
+3. Download `https://static.rust-lang.org/dist/2026-10-30/channel-rust-nightly.toml`. Use the matching `xz_hash` value from that manifest as the `sha256` in `downloads.ini` (this is the `.tar.xz` SHA-256, avoiding downloading every archive just to run `sha256sum`).
 
 Linux Rust host archive:
 ```text
@@ -325,7 +325,7 @@ rust-std-nightly-i686-unknown-linux-gnu.tar.xz -> [pkg.rust-std.target.i686-unkn
 
 4. If you want to verify the nightly version string, download one Linux Rust archive and extract it:
 ```bash
-wget https://static.rust-lang.org/dist/2026-10-16/rust-nightly-x86_64-unknown-linux-gnu.tar.xz
+wget https://static.rust-lang.org/dist/2026-10-30/rust-nightly-x86_64-unknown-linux-gnu.tar.xz
 tar xf rust-nightly-x86_64-unknown-linux-gnu.tar.xz
 ./rust-nightly-x86_64-unknown-linux-gnu/rustc/bin/rustc -V
 # Output: rustc 1.95.0-nightly (...)
@@ -355,18 +355,18 @@ Update `win_toolchain.json` when:
 ```json
 {
   "variables": {
-    "chromium_version": "158.0.8127.36",
+    "chromium_version": "159.0.8154.58",
     "sdk_version": "10.0.28000.0",
     "vs_version": "2026",
     "repo": "vpday/chromium-win-toolchain-builder"
   },
   "win-toolchain": {
-    "zip_filename": "eef2affb6a",
+    "zip_filename": "a16b7f4eb4",
     "sha512": "...",
     "files": []
   },
   "win-toolchain-noarm": {
-    "zip_filename": "1f1a5a4fc0",
+    "zip_filename": "722e399aff",
     "sha512": "...",
     "files": []
   }
@@ -394,8 +394,8 @@ Update `variables.chromium_version` in `win_toolchain.json` to match this versio
 2. Collect release filenames and checksums.
 
 Visit `https://github.com/vpday/chromium-win-toolchain-builder/releases/tag/VERSION` and retrieve:
-- Full toolchain (`win-toolchain`): split archives (`.tar.001`, `.tar.002`), zip filename (`eef2affb6a.zip`), zip SHA-512, and tar SHA-256 checksums
-- Lightweight toolchain (`win-toolchain-noarm`): single archive (`...noarm.tar`), zip filename (`1f1a5a4fc0.zip`), zip SHA-512, and tar SHA-256 checksum
+- Full toolchain (`win-toolchain`): split archives (`.tar.001`, `.tar.002`), zip filename (`a16b7f4eb4.zip`), zip SHA-512, and tar SHA-256 checksums
+- Lightweight toolchain (`win-toolchain-noarm`): single archive (`...noarm.tar`), zip filename (`722e399aff.zip`), zip SHA-512, and tar SHA-256 checksum
 
 3. Update `win_toolchain.json`.
 
@@ -403,7 +403,7 @@ Update the `variables` section:
 ```json
 {
   "variables": {
-    "chromium_version": "158.0.8127.36",
+    "chromium_version": "159.0.8154.58",
     "sdk_version": "10.0.28000.0",
     "vs_version": "2026"
   }

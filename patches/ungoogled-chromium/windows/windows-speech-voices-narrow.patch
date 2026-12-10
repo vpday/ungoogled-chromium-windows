@@ -1,6 +1,7 @@
 --- a/third_party/blink/renderer/modules/speech/speech_synthesis.cc
 +++ b/third_party/blink/renderer/modules/speech/speech_synthesis.cc
-@@ -26,5 +26,9 @@
+@@ -25,6 +25,10 @@
+ 
  #include "third_party/blink/renderer/modules/speech/speech_synthesis.h"
  
 +#include "base/command_line.h"
@@ -10,7 +11,7 @@
  #include <tuple>
  
  #include "build/build_config.h"
-@@ -88,6 +92,56 @@ void SpeechSynthesis::OnSetVoiceList(
+@@ -89,6 +93,56 @@ void SpeechSynthesis::OnSetVoiceList(
      voice_list_.push_back(
          MakeGarbageCollected<SpeechSynthesisVoice>(std::move(mojom_voice)));
    }

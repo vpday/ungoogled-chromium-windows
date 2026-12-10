@@ -1,6 +1,6 @@
 --- a/components/permissions/permission_request_manager.cc
 +++ b/components/permissions/permission_request_manager.cc
-@@ -1058,7 +1058,7 @@ void PermissionRequestManager::DequeueRequestIfNeeded() {
+@@ -1121,7 +1121,7 @@ void PermissionRequestManager::DequeueRe
    // only after the camera request is resolved. This is caused by code in
    // PermissionBubbleMediaAccessHandler and UserMediaClient. We probably don't
    // need two permission queues, so resolve the duplication.
@@ -9,19 +9,19 @@
        IsRequestInProgress()) {
      return;
    }
-@@ -1196,7 +1196,7 @@ void PermissionRequestManager::ShowPrompt() {
+@@ -1264,7 +1264,7 @@ void PermissionRequestManager::ShowPromp
      return;
    }
-
+ 
 -  DCHECK(!web_contents()->HasUncommittedNavigationInPrimaryMainFrame());
 +  DCHECK(web_contents()->IsDocumentOnLoadCompletedInPrimaryMainFrame());
    DCHECK(current_request_ui_to_use_);
-
+ 
    if (!tab_is_active_) {
-@@ -2122,7 +2122,7 @@ void PermissionRequestManager::OnTabActiveChanged() {
+@@ -2185,7 +2185,7 @@ void PermissionRequestManager::OnTabActi
      return;
    }
-
+ 
 -  if (web_contents()->HasUncommittedNavigationInPrimaryMainFrame()) {
 +  if (!web_contents()->IsDocumentOnLoadCompletedInPrimaryMainFrame()) {
      return;

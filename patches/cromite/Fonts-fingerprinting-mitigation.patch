@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3200,7 +3200,7 @@
+@@ -3420,7 +3420,7 @@
      },
      {
        name: "FontAccess",

@@ -1,6 +1,6 @@
 --- a/services/network/cors/preflight_result.cc
 +++ b/services/network/cors/preflight_result.cc
-@@ -37,7 +37,7 @@ constexpr base::TimeDelta kDefaultTimeout = base::Seconds(5);
+@@ -37,7 +37,7 @@ constexpr base::TimeDelta kDefaultTimeou
  // Maximum cache expiry time. Even if a CORS-preflight response contains
  // Access-Control-Max-Age header that specifies a longer expiry time, this
  // maximum time is applied.
@@ -11,7 +11,7 @@
  const base::TickClock* tick_clock_for_testing = nullptr;
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -1476,6 +1476,7 @@ void NetworkContext::ClearHttpCache(base::Time start_time,
+@@ -1605,6 +1605,7 @@ void NetworkContext::ClearHttpCache(base
                                      base::Time end_time,
                                      mojom::ClearDataFilterPtr filter,
                                      ClearHttpCacheCallback callback) {

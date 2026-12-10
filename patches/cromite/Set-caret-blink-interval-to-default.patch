@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/core/exported/web_view_impl.cc
 +++ b/third_party/blink/renderer/core/exported/web_view_impl.cc
-@@ -3803,9 +3803,7 @@ void WebViewImpl::UpdateRendererPreferences(
+@@ -3888,9 +3888,7 @@ void WebViewImpl::UpdateRendererPreferen
    UpdateFontRenderingFromRendererPrefs();
  
    blink::SetCaretBlinkInterval(

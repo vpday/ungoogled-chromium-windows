@@ -1,6 +1,6 @@
 --- a/components/content_settings/browser/ui/cookie_controls_controller.cc
 +++ b/components/content_settings/browser/ui/cookie_controls_controller.cc
-@@ -403,25 +403,8 @@ CookieControlsState CookieControlsController::GetCookieControlsIconState(
+@@ -401,24 +401,7 @@ void CookieControlsController::RecordAct
  
  CookieControlsState CookieControlsController::GetCookieControlsIconState(
      CookieControlsState controls_state) {
@@ -22,9 +22,7 @@
 -      SiteDataAccessAttempted()) {
 -    return controls_state;
 -  }
--  return CookieControlsState::kHidden;
 +  (void)controls_state;
-+  return CookieControlsState::kHidden;
+   return CookieControlsState::kHidden;
  }
  
- bool CookieControlsController::SiteDataAccessAttempted() {

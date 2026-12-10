@@ -1,6 +1,6 @@
 --- a/android_webview/common/aw_content_client.cc
 +++ b/android_webview/common/aw_content_client.cc
-@@ -150,7 +150,6 @@ blink::OriginTrialPolicy* AwContentClient::GetOriginTrialPolicy() {
+@@ -136,7 +136,6 @@ blink::OriginTrialPolicy* AwContentClien
    // flag to true after construction. This will work because trial token
    // validator will always get the current instance of policy when needed.
    if (IsDisableOriginTrialsSafeModeActionOn()) {
@@ -8,7 +8,6 @@
    }
    return origin_trial_policy_.get();
  }
-diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
 --- a/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
 +++ b/components/embedder_support/origin_trials/origin_trial_policy_impl.cc
 @@ -24,10 +24,10 @@
@@ -24,7 +23,7 @@ diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.
      0x51, 0x14, 0x66, 0xaa, 0x02, 0x53, 0x4e, 0x33, 0xa1, 0x15,
  };
  
-@@ -61,7 +61,8 @@ OriginTrialPolicyImpl::OriginTrialPolicyImpl() {
+@@ -61,7 +61,8 @@ OriginTrialPolicyImpl::OriginTrialPolicy
  OriginTrialPolicyImpl::~OriginTrialPolicyImpl() = default;
  
  bool OriginTrialPolicyImpl::IsOriginTrialsSupported() const {
@@ -34,10 +33,9 @@ diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.
  }
  
  const std::vector<blink::OriginTrialPublicKey>&
-diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.h b/components/embedder_support/origin_trials/origin_trial_policy_impl.h
 --- a/components/embedder_support/origin_trials/origin_trial_policy_impl.h
 +++ b/components/embedder_support/origin_trials/origin_trial_policy_impl.h
-@@ -34,6 +34,7 @@ class OriginTrialPolicyImpl : public blink::OriginTrialPolicy {
+@@ -34,6 +34,7 @@ class OriginTrialPolicyImpl : public bli
    bool IsTokenDisabled(std::string_view token_signature) const override;
    bool IsOriginSecure(const GURL& url) const override;
  
@@ -45,7 +43,7 @@ diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.
    bool SetPublicKeysFromASCIIString(const std::string& ascii_public_key);
    bool SetDisabledFeatures(const std::string& disabled_feature_list);
    bool SetDisabledTokens(const std::vector<std::string>& tokens);
-@@ -44,7 +45,6 @@ class OriginTrialPolicyImpl : public blink::OriginTrialPolicy {
+@@ -44,7 +45,6 @@ class OriginTrialPolicyImpl : public bli
    bool GetAllowOnlyDeprecationTrials() const;
    const std::set<std::string>* GetDisabledTokensForTesting() const override;
  
@@ -53,10 +51,9 @@ diff --git a/components/embedder_support/origin_trials/origin_trial_policy_impl.
    std::vector<blink::OriginTrialPublicKey> public_keys_;
    std::set<std::string> disabled_features_;
    std::set<std::string> disabled_tokens_;
-diff --git a/content/browser/renderer_host/navigation_request.cc b/content/browser/renderer_host/navigation_request.cc
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -10838,7 +10838,6 @@ void NavigationRequest::SetSourceSiteInstanceToInitiatorIfNeeded() {
+@@ -11543,7 +11543,6 @@ void NavigationRequest::SetSourceSiteIns
  void NavigationRequest::ForceEnableOriginTrials(
      const std::vector<std::string>& trials) {
    CHECK(!HasCommitted());
@@ -64,10 +61,9 @@ diff --git a/content/browser/renderer_host/navigation_request.cc b/content/brows
  }
  
  network::CrossOriginEmbedderPolicy
-diff --git a/content/browser/renderer_host/origin_trial_state_host_impl.cc b/content/browser/renderer_host/origin_trial_state_host_impl.cc
 --- a/content/browser/renderer_host/origin_trial_state_host_impl.cc
 +++ b/content/browser/renderer_host/origin_trial_state_host_impl.cc
-@@ -110,25 +110,6 @@ void OriginTrialStateHostImpl::ApplyFeatureDiffForOriginTrial(
+@@ -111,25 +111,6 @@ void OriginTrialStateHostImpl::ApplyFeat
    // This issue should be revisited to avoid silently dropping any feature
    // overrides that are stored in the RFSDocumentData, in these corner cases
    // when the data has become a nullptr.
@@ -93,10 +89,9 @@ diff --git a/content/browser/renderer_host/origin_trial_state_host_impl.cc b/con
  }
  
  void OriginTrialStateHostImpl::EnablePersistentTrial(
-diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_frame_impl.cc
 --- a/content/renderer/render_frame_impl.cc
 +++ b/content/renderer/render_frame_impl.cc
-@@ -543,10 +543,6 @@ void FillNavigationParamsRequest(
+@@ -544,10 +544,6 @@ void FillNavigationParamsRequest(
          common_params.initiator_origin.value();
    }
  
@@ -107,7 +102,7 @@ diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_fra
    navigation_params->was_discarded = commit_params.was_discarded;
    navigation_params->document_ukm_source_id =
        commit_params.document_ukm_source_id;
-@@ -569,8 +565,8 @@ void FillNavigationParamsRequest(
+@@ -570,8 +566,8 @@ void FillNavigationParamsRequest(
    navigation_params->had_transient_user_activation =
        common_params.has_possibly_filtered_user_gesture;
  
@@ -118,7 +113,7 @@ diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_fra
  
    navigation_params->early_hints_preloaded_resources.reserve(
        commit_params.early_hints_preloaded_resources.size());
-@@ -686,7 +682,7 @@ blink::mojom::CommonNavigationParamsPtr MakeCommonNavigationParams(
+@@ -687,7 +683,7 @@ blink::mojom::CommonNavigationParamsPtr
        info->url_request.HasUserGesture(),
        info->url_request.HasTextFragmentToken(),
        info->should_check_main_world_content_security_policy,
@@ -127,7 +122,6 @@ diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_fra
        is_history_navigation_in_new_child_frame, info->input_start,
        request_destination);
  }
-diff --git a/content/shell/common/shell_origin_trial_policy.cc b/content/shell/common/shell_origin_trial_policy.cc
 --- a/content/shell/common/shell_origin_trial_policy.cc
 +++ b/content/shell/common/shell_origin_trial_policy.cc
 @@ -14,13 +14,10 @@ namespace content {
@@ -146,7 +140,7 @@ diff --git a/content/shell/common/shell_origin_trial_policy.cc b/content/shell/c
      0x64, 0x90, 0x08, 0x8e, 0xa8, 0xe0, 0x56, 0x3a, 0x04, 0xd0,
  };
  
-@@ -33,7 +30,8 @@ ShellOriginTrialPolicy::ShellOriginTrialPolicy() {
+@@ -33,7 +30,8 @@ ShellOriginTrialPolicy::ShellOriginTrial
  ShellOriginTrialPolicy::~ShellOriginTrialPolicy() {}
  
  bool ShellOriginTrialPolicy::IsOriginTrialsSupported() const {
@@ -156,10 +150,9 @@ diff --git a/content/shell/common/shell_origin_trial_policy.cc b/content/shell/c
  }
  
  const std::vector<blink::OriginTrialPublicKey>&
-diff --git a/third_party/blink/common/origin_trials/trial_token_validator.cc b/third_party/blink/common/origin_trials/trial_token_validator.cc
 --- a/third_party/blink/common/origin_trials/trial_token_validator.cc
 +++ b/third_party/blink/common/origin_trials/trial_token_validator.cc
-@@ -427,6 +427,7 @@ TrialTokenValidator::GetValidTokens(const url::Origin& origin,
+@@ -427,6 +427,7 @@ TrialTokenValidator::GetValidTokens(cons
  
  // static
  bool TrialTokenValidator::IsTrialPossibleOnOrigin(const GURL& url) {
@@ -167,10 +160,9 @@ diff --git a/third_party/blink/common/origin_trials/trial_token_validator.cc b/t
    OriginTrialPolicy* policy = PolicyGetter().Run();
    return policy && policy->IsOriginTrialsSupported() &&
           policy->IsOriginSecure(url);
-diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_party/blink/renderer/core/loader/document_loader.cc
 --- a/third_party/blink/renderer/core/loader/document_loader.cc
 +++ b/third_party/blink/renderer/core/loader/document_loader.cc
-@@ -206,13 +206,6 @@ namespace {
+@@ -208,13 +208,6 @@ namespace {
  Vector<mojom::blink::OriginTrialFeature> CopyInitiatorOriginTrials(
      const std::vector<int>& initiator_origin_trial_features) {
    Vector<mojom::blink::OriginTrialFeature> result;
@@ -184,7 +176,7 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
    return result;
  }
  
-@@ -226,16 +219,13 @@ std::vector<int> CopyInitiatorOriginTrials(
+@@ -235,16 +228,13 @@ std::vector<int> CopyInitiatorOriginTria
  Vector<String> CopyForceEnabledOriginTrials(
      const std::vector<WebString>& force_enabled_origin_trials) {
    Vector<String> result;
@@ -202,8 +194,8 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
 +  return result;
  }
  
- bool IsPagePopupRunningInWebTest(LocalFrame* frame) {
-@@ -3476,10 +3466,6 @@ void DocumentLoader::CreateParserPostCommit() {
+ HeapVector<Member<HistoryItem>> CopyWebHistoryItems(
+@@ -3547,10 +3537,6 @@ void DocumentLoader::CreateParserPostCom
            mojom::blink::OriginTrialFeature::kTouchEventFeatureDetection);
      }
  
@@ -214,10 +206,9 @@ diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_p
      OriginTrialContext::ActivateNavigationFeaturesFromInitiator(
          window, &initiator_origin_trial_features_);
    }
-diff --git a/third_party/blink/renderer/core/loader/http_equiv.cc b/third_party/blink/renderer/core/loader/http_equiv.cc
 --- a/third_party/blink/renderer/core/loader/http_equiv.cc
 +++ b/third_party/blink/renderer/core/loader/http_equiv.cc
-@@ -114,7 +114,7 @@ void HttpEquiv::ProcessHttpEquivDefaultStyle(Document& document,
+@@ -113,7 +113,7 @@ void HttpEquiv::ProcessHttpEquivDefaultS
  
  void HttpEquiv::ProcessHttpEquivOriginTrial(LocalDOMWindow* window,
                                              const AtomicString& content) {
@@ -226,10 +217,9 @@ diff --git a/third_party/blink/renderer/core/loader/http_equiv.cc b/third_party/
      return;
    // For meta tags injected by script, process the token with the origin of the
    // external script, if available. Get the top 3 script urls from the stack, as
-diff --git a/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc b/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc
 --- a/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc
 +++ b/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc
-@@ -311,6 +311,7 @@ void OriginTrialContext::AddToken(const String& token) {
+@@ -311,6 +311,7 @@ void OriginTrialContext::AddToken(const
  void OriginTrialContext::AddTokenFromExternalScript(
      const String& token,
      const Vector<scoped_refptr<SecurityOrigin>>& external_origins) {
@@ -237,16 +227,16 @@ diff --git a/third_party/blink/renderer/core/origin_trials/origin_trial_context.
    Vector<OriginInfo> script_origins;
    for (const scoped_refptr<SecurityOrigin>& origin : external_origins) {
      OriginInfo origin_info = {.origin = origin,
-@@ -450,8 +453,6 @@ bool OriginTrialContext::InstallFeatures(
+@@ -451,8 +452,6 @@ bool OriginTrialContext::InstallFeatures
  }
  
  void OriginTrialContext::AddFeature(mojom::blink::OriginTrialFeature feature) {
--  enabled_features_.insert(feature);
+-  enabled_features_.Put(feature);
 -  InitializePendingFeatures();
  }
  
  bool OriginTrialContext::IsFeatureEnabled(
-@@ -495,6 +496,7 @@ void OriginTrialContext::AddForceEnabledTrials(
+@@ -496,6 +495,7 @@ void OriginTrialContext::AddForceEnabled
  }
  
  bool OriginTrialContext::CanEnableTrialFromName(const StringView& trial_name) {

@@ -1,6 +1,6 @@
 --- a/content/browser/renderer_host/media/media_devices_manager.cc
 +++ b/content/browser/renderer_host/media/media_devices_manager.cc
-@@ -1229,6 +1229,11 @@ void MediaDevicesManager::OnDevicesEnumeratedAndRanked(
+@@ -1323,6 +1323,11 @@ void MediaDevicesManager::OnDevicesEnume
        }
      }
    }

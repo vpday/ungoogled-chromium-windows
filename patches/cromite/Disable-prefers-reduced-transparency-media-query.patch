@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/core/css/media_query_exp.cc
 +++ b/third_party/blink/renderer/core/css/media_query_exp.cc
-@@ -136,7 +136,8 @@ static inline bool FeatureWithValidIdent(const String& media_feature,
+@@ -136,7 +136,8 @@ static inline bool FeatureWithValidIdent
    }
  
    if (media_feature ==
@@ -12,7 +12,8 @@
  
 --- a/third_party/blink/renderer/core/css/parser/media_query_parser.cc
 +++ b/third_party/blink/renderer/core/css/parser/media_query_parser.cc
-@@ -85,7 +85,8 @@ bool MediaQueryParser::MediaQueryFeatureSet::IsAllowedWithoutValue(
+@@ -84,8 +84,9 @@ bool MediaQueryParser::MediaQueryFeature
+          feature == media_feature_names::kUpdateMediaFeature ||
           (feature == media_feature_names::kPrefersReducedDataMediaFeature &&
            RuntimeEnabledFeatures::PrefersReducedDataEnabled()) ||
 -         feature ==
@@ -35,14 +36,14 @@
  };
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -4838,6 +4838,10 @@
-       name: "PrefersReducedData",
+@@ -5296,6 +5296,10 @@
        status: "experimental",
      },
-+    {
+     {
 +      name: "PrefersReducedTransparency",
 +      status: "experimental",
 +    },
-     {
++    {
        name: "PrefetchAndPrerenderActivationBeacon",
        origin_trial_feature_name: "PrefetchAndPrerenderActivationBeacon",
+       status: "experimental",

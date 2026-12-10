@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/core/css/document_style_environment_variables.cc
 +++ b/third_party/blink/renderer/core/css/document_style_environment_variables.cc
-@@ -95,6 +95,7 @@ void DocumentStyleEnvironmentVariables::RecordVariableUsage(
+@@ -151,6 +151,7 @@ void DocumentStyleEnvironmentVariables::
  }
  
  void DocumentStyleEnvironmentVariables::UpdatePreferredTextScaleFromDocument() {
@@ -10,7 +10,7 @@
    Settings* settings = document_->GetSettings();
 --- a/third_party/blink/renderer/core/css/style_environment_variables.cc
 +++ b/third_party/blink/renderer/core/css/style_environment_variables.cc
-@@ -50,7 +50,9 @@ void SetDefaultEnvironmentVariables(StyleEnvironmentVariables* instance) {
+@@ -52,7 +52,9 @@ void SetDefaultEnvironmentVariables(Styl
    instance->SetVariable(UADefinedVariable::kKeyboardInsetHeight,
                          kKeyboardInsetDefault);
  
@@ -23,7 +23,7 @@
  }  // namespace.
 --- a/third_party/blink/renderer/core/page/page.cc
 +++ b/third_party/blink/renderer/core/page/page.cc
-@@ -1054,7 +1054,9 @@ void Page::SettingsChanged(ChangeType change_type) {
+@@ -1046,7 +1046,9 @@ void Page::SettingsChanged(ChangeType ch
        }
        break;
      case ChangeType::kFontScaleFactor:
@@ -36,15 +36,15 @@
          LocalFrame* local_frame = DynamicTo<LocalFrame>(frame);
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -1959,6 +1959,11 @@
-       name: "CSSPositionStickyStaticScrollPosition",
+@@ -2029,6 +2029,11 @@
        status: "test",
      },
-+    {
+     {
 +      name: "CSSPreferredTextScale",
 +      status: "test",
 +      public: true,
 +    },
-     {
++    {
        // Support for `position-visibility: anchor-valid`.
        // See crbug.com/333421963.
+       name: "CSSPositionVisibilityAnchorValid",

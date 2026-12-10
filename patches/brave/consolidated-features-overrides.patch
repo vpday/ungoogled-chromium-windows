@@ -1,6 +1,6 @@
 --- a/chrome/browser/browser_features.cc
 +++ b/chrome/browser/browser_features.cc
-@@ -24,7 +24,7 @@ BASE_FEATURE(kAutocompleteActionPredictorConfidenceCutoff,
+@@ -25,7 +25,7 @@ BASE_FEATURE(kAutocompleteActionPredicto
  // This is used as a kill switch for Bookmark triggered prerendering. See
  // crbug.com/40259793 for more details of Bookmark triggered prerendering.
  BASE_FEATURE(kBookmarkTriggerForPrerender2KillSwitch,
@@ -9,7 +9,7 @@
  
  // This flag is used for enabling BookmarkBar triggered preconnect.
  BASE_FEATURE(kBookmarkTriggerForPreconnect, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -103,7 +103,7 @@ BASE_FEATURE(kNetworkAnnotationMonitoring, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -103,7 +103,7 @@ BASE_FEATURE(kNetworkAnnotationMonitorin
  
  // This flag is used for enabling New Tab Page triggered prerendering. See
  // crbug.com/40275094 for more details of New Tab Page triggered prerendering.
@@ -18,8 +18,6 @@
  
  // This flag is used for enabling New Tab Page triggered prefetch. See
  // crbug.com/421941586 for more details of New Tab Page triggered prefetching.
-diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index 0a45817..358f620 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -12,7 +12,7 @@ namespace features {
@@ -31,7 +29,7 @@ index 0a45817..358f620 100644
  const base::FeatureParam<std::string> kDevToolsConsoleInsightsModelId{
      &kDevToolsConsoleInsights, "aida_model_id", /*default_value=*/""};
  const base::FeatureParam<double> kDevToolsConsoleInsightsTemperature{
-@@ -117,7 +117,7 @@ BASE_FEATURE(kDevToolsAiAssistanceStorageAgent,
+@@ -117,7 +117,7 @@ BASE_FEATURE(kDevToolsAiAssistanceStorag
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Whether the DevTools AI Code Completion is enabled.
@@ -40,7 +38,7 @@ index 0a45817..358f620 100644
  const base::FeatureParam<std::string> kDevToolsAiCodeCompletionModelId{
      &kDevToolsAiCodeCompletion, "aida_model_id",
      /*default_value=*/""};
-@@ -131,7 +131,7 @@ const base::FeatureParam<DevToolsFreestylerUserTier>
+@@ -131,7 +131,7 @@ const base::FeatureParam<DevToolsFreesty
          &devtools_freestyler_user_tier_options};
  
  // Whether the DevTools AI Code Generation is enabled.
@@ -49,7 +47,7 @@ index 0a45817..358f620 100644
  const base::FeatureParam<std::string> kDevToolsAiCodeGenerationModelId{
      &kDevToolsAiCodeGeneration, "aida_model_id",
      /*default_value=*/""};
-@@ -170,7 +170,7 @@ BASE_FEATURE(kDevToolsAiGeneratedTimelineLabels,
+@@ -170,7 +170,7 @@ BASE_FEATURE(kDevToolsAiGeneratedTimelin
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Whether the DevTools AI generated annotation labels in timeline are enabled.
@@ -58,18 +56,15 @@ index 0a45817..358f620 100644
  
  // Whether DevTools drawer can be toggled to vertical orientation.
  BASE_FEATURE(kDevToolsVerticalDrawer, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -209,8 +209,8 @@ BASE_FEATURE(kDevToolsAcceptDebuggingConnections,
-              base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -210,7 +210,7 @@ BASE_FEATURE(kDevToolsAcceptDebuggingCon
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
--BASE_FEATURE(kDevToolsAiAssistanceContextSelectionAgent,
+ BASE_FEATURE(kDevToolsAiAssistanceContextSelectionAgent,
 -             base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kDevToolsAiAssistanceContextSelectionAgent,
 +             base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Whether Console Insights Teasers are enabled.
  BASE_FEATURE(kDevToolsConsoleInsightsTeasers,
-diff --git a/chrome/browser/preloading/preloading_features.cc b/chrome/browser/preloading/preloading_features.cc
 --- a/chrome/browser/preloading/preloading_features.cc
 +++ b/chrome/browser/preloading/preloading_features.cc
 @@ -6,7 +6,7 @@
@@ -79,13 +74,11 @@ diff --git a/chrome/browser/preloading/preloading_features.cc b/chrome/browser/p
 -BASE_FEATURE(kPrewarm, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kPrewarm, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kPrewarmZeroSuggestTrigger, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE(kPrewarmDisableOnStartup, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE_PARAM(std::string, kPrewarmUrlOverride, &kPrewarm, "");
-diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 1530a17..5f102da 100644
+ BASE_FEATURE(kPrewarmPageLoadAndTabSwitchAfterPaintTrigger,
+              base::FEATURE_DISABLED_BY_DEFAULT);
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -266,13 +266,7 @@ BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -357,13 +357,7 @@ BASE_FEATURE(kNewTabButtonContextMenu, b
  
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
@@ -100,11 +93,9 @@ index 1530a17..5f102da 100644
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
-index e9f21e3..90bbee1 100644
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -1648,7 +1648,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentimentSurvey,
+@@ -1670,7 +1670,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentim
  // Safe Browsing Reporting to perform a k-anonymous query to see if Google knows
  // about an SCT seen in the wild. If it hasn't been seen, then it is considered
  // a security incident and uploaded to Google.
@@ -113,8 +104,6 @@ index e9f21e3..90bbee1 100644
  
  // An estimated high bound for the time it takes Google to ingest updates to an
  // SCT log. Chrome will wait for at least this time plus the Log's Maximum Merge
-diff --git a/components/compose/core/browser/compose_features.cc b/components/compose/core/browser/compose_features.cc
-index bc0d7b5..0f37566 100644
 --- a/components/compose/core/browser/compose_features.cc
 +++ b/components/compose/core/browser/compose_features.cc
 @@ -10,7 +10,7 @@ namespace compose::features {
@@ -126,11 +115,9 @@ index bc0d7b5..0f37566 100644
  
  BASE_FEATURE(kComposeInputParams, base::FEATURE_DISABLED_BY_DEFAULT);
  
-diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
-index 62a8eb0..a55e207 100644
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
-@@ -374,7 +374,7 @@ BASE_FEATURE(kMlUrlScoreCaching, enable_if(!IS_ANDROID));
+@@ -426,7 +426,7 @@ BASE_FEATURE(kMlUrlScoreCaching, enable_
  
  // If enabled, runs the ML scoring model to assign new relevance scores to the
  // URL suggestions and reranks them.
@@ -139,7 +126,7 @@ index 62a8eb0..a55e207 100644
  
  // If enabled, specifies how URL model scores integrate with search traditional
  // scores.
-@@ -411,7 +411,7 @@ BASE_FEATURE(kStarterPackIPH, DISABLED);
+@@ -472,7 +472,7 @@ BASE_FEATURE(kStarterPackIPH, DISABLED);
  BASE_FEATURE(kAiModeStartPack, DISABLED);
  
  // If enabled, |SearchProvider| will not function in Zero Suggest.
@@ -148,11 +135,9 @@ index 62a8eb0..a55e207 100644
  
  // If enabled, hl= is reported in search requests (applicable to iOS only).
  BASE_FEATURE(kReportApplicationLanguageInSearchRequest, ENABLED);
-diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index 075524a..35bb709 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
-@@ -57,7 +57,7 @@ constexpr auto enabled_by_default_mobile_only =
+@@ -47,7 +47,7 @@ constexpr auto enabled_by_default_mobile
  
  // Enables the syncing of the Optimization Hints component, which provides
  // hints for what optimizations can be applied on a page load.
@@ -161,7 +146,7 @@ index 075524a..35bb709 100644
  
  // Enables the prediction of optimization targets.
  BASE_FEATURE(kOptimizationTargetPrediction, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -83,7 +83,7 @@ BASE_FEATURE(kOverrideNumThreadsForModelExecution,
+@@ -74,7 +74,7 @@ BASE_FEATURE(kBuildTFLiteModelExecutionT
  // Service.
  BASE_FEATURE(kOptimizationGuideFetchingForSRP,
               "OptimizationHintsFetchingSRP",
@@ -170,7 +155,7 @@ index 075524a..35bb709 100644
  
  // Kill switch for disabling model quality logging.
  BASE_FEATURE(kModelQualityLogging, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -97,7 +97,7 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
+@@ -88,7 +88,7 @@ BASE_FEATURE(kOptimizationGuidePredictio
  
  // Whether to enable model execution.
  BASE_FEATURE(kOptimizationGuideModelExecution,
@@ -179,11 +164,9 @@ index 075524a..35bb709 100644
  
  // Whether the on device service is launched after a delay on startup to log
  // metrics.
-diff --git a/components/passage_embeddings/core/passage_embeddings_features.cc b/components/passage_embeddings/core/passage_embeddings_features.cc
-index 9c55b13..979e70a 100644
 --- a/components/passage_embeddings/core/passage_embeddings_features.cc
 +++ b/components/passage_embeddings/core/passage_embeddings_features.cc
-@@ -21,7 +21,7 @@ constexpr auto enabled_by_default_desktop_only =
+@@ -21,7 +21,7 @@ constexpr auto enabled_by_default_deskto
  
  }  // namespace
  
@@ -192,11 +175,9 @@ index 9c55b13..979e70a 100644
  
  BASE_FEATURE(kPDFEmbeddingsGeneration, enabled_by_default_desktop_only);
  
-diff --git a/components/permissions/features.cc b/components/permissions/features.cc
-index 0928e76..e4a27cb 100644
 --- a/components/permissions/features.cc
 +++ b/components/permissions/features.cc
-@@ -34,7 +34,7 @@ BASE_FEATURE(kPermissionElementPromptPositioning,
+@@ -34,7 +34,7 @@ BASE_FEATURE(kPermissionElementPromptPos
  // Enables heuristic auto-grant for permissions.
  BASE_FEATURE(kPermissionHeuristicAutoGrant, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -205,8 +186,7 @@ index 0928e76..e4a27cb 100644
  
  BASE_FEATURE(kPermissionsAIv4, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -86,9 +86,9 @@
-              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -87,7 +87,7 @@ BASE_FEATURE(kRecordChooserPermissionLas
  
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -215,12 +195,9 @@ index 0928e76..e4a27cb 100644
  
  BASE_FEATURE(kGlicActorPermissionsAutoReject, base::FEATURE_ENABLED_BY_DEFAULT);
  
- BASE_FEATURE(kSafetyHubUnusedPermissionRevocationForAllSurfaces,
-diff --git a/components/segmentation_platform/public/features.cc b/components/segmentation_platform/public/features.cc
-index e1449a2..10d3950 100644
 --- a/components/segmentation_platform/public/features.cc
 +++ b/components/segmentation_platform/public/features.cc
-@@ -12,7 +12,7 @@ namespace segmentation_platform::features {
+@@ -13,7 +13,7 @@ namespace segmentation_platform::feature
  
  BASE_FEATURE(kSegmentationPlatformFeature,
               "SegmentationPlatform",
@@ -238,11 +215,9 @@ index e1449a2..10d3950 100644
  
  BASE_FEATURE(kSegmentationPlatformTabletProductivityUser,
               base::FEATURE_ENABLED_BY_DEFAULT);
-diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index 4f3036e..7e48593 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -1555,7 +1555,7 @@ BASE_FEATURE(kIOThreadInteractiveThreadType, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1641,7 +1641,7 @@ BASE_FEATURE(kIOThreadInteractiveThreadT
  const base::FeatureParam<int> kNavigationCapturingIPHGuardrailStorageDuration{
      &kPwaNavigationCapturing, "link_capturing_guardrail_storage_duration", 30};
  
@@ -251,24 +226,20 @@ index 4f3036e..7e48593 100644
  
  const base::FeatureParam<CapturingState>::Option kNavigationCapturingParams[] =
      {{CapturingState::kReimplDefaultOn, "reimpl_default_on"},
-diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
-index ba028c9..fc39294 100644
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -28,7 +28,7 @@ BASE_FEATURE(kApiOdfsConfigPrivate, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -33,7 +33,7 @@ BASE_FEATURE(kApiContextualTasksPrivate,
  
- BASE_FEATURE(kApiContextualTasksPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kApiContextualTasksPrivateAba, base::FEATURE_DISABLED_BY_DEFAULT);
  
 -BASE_FEATURE(kApiGlicPrivate, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kApiGlicPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kApiEnterpriseReportingPrivateOnDataMaskingRulesTriggered,
               base::FEATURE_ENABLED_BY_DEFAULT);
-diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
-index af08e2530c8..2113acd7eb1 100644
 --- a/media/base/media_switches.cc
 +++ b/media/base/media_switches.cc
-@@ -390,7 +390,7 @@ BASE_FEATURE(kAutoPictureInPictureSurveys, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -411,7 +411,7 @@ BASE_FEATURE(kAutoPictureInPictureSurvey
  
  // Allows media to autoplay without a user gesture if the site has been
  // granted microphone or camera permissions.
@@ -277,7 +248,7 @@ index af08e2530c8..2113acd7eb1 100644
  
  // Whether we should show a setting to disable autoplay policy.
  BASE_FEATURE(kAutoplayDisableSettings, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -621,7 +621,7 @@ BASE_FEATURE(kForceSoftwareForRtcLowResolutions,
+@@ -628,7 +628,7 @@ BASE_FEATURE(kForceSoftwareForRtcLowReso
  // TODO(crbug.com/420406085): Remove after January 2028.
  // Keep this flag around at least until that date.
  BASE_FEATURE(kGetDisplayMediaConfersActivation,
@@ -286,11 +257,9 @@ index af08e2530c8..2113acd7eb1 100644
  
  // Auto-dismiss global media controls.
  BASE_FEATURE(kGlobalMediaControlsAutoDismiss, base::FEATURE_ENABLED_BY_DEFAULT);
-diff --git a/net/base/features.cc b/net/base/features.cc
-index da499bb..78ad6aa 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
-@@ -217,7 +217,7 @@ BASE_FEATURE(kSplitCodeCacheByNetworkIsolationKey,
+@@ -238,7 +238,7 @@ BASE_FEATURE(kSplitCodeCacheByNetworkIso
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kPartitionConnectionsByNetworkIsolationKey,
@@ -299,7 +268,7 @@ index da499bb..78ad6aa 100644
  
  BASE_FEATURE(kSplitHostCacheByNetworkAnonymizationKey,
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -740,7 +740,7 @@ BASE_FEATURE(kRestrictAbusePorts, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -794,7 +794,7 @@ BASE_FEATURE(kRestrictAbusePorts, base::
  
  BASE_FEATURE(kRestrictAbusePortsOnLocalhost, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -308,11 +277,9 @@ index da499bb..78ad6aa 100644
  
  BASE_FEATURE(kNonMtcTrustAnchorIDs, base::FEATURE_ENABLED_BY_DEFAULT);
  
-diff --git a/pdf/pdf_features.cc b/pdf/pdf_features.cc
-index 7f0e882..9194aef 100644
 --- a/pdf/pdf_features.cc
 +++ b/pdf/pdf_features.cc
-@@ -84,7 +84,7 @@ const base::FeatureParam<bool> kPdfInk2TextAnnotationsExtraStyles{
+@@ -85,7 +85,7 @@ const base::FeatureParam<bool> kPdfInk2T
  
  #if BUILDFLAG(ENABLE_PDF_SAVE_TO_DRIVE)
  // Saves the PDF file to Google Drive.

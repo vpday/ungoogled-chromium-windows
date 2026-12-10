@@ -1,6 +1,6 @@
 --- a/chrome/browser/signin/signin_promo_util.cc
 +++ b/chrome/browser/signin/signin_promo_util.cc
-@@ -781,23 +781,10 @@ bool CanOfferSignInForPromos(Profile& profile) {
+@@ -776,23 +776,10 @@ bool CanOfferSignInForPromos(Profile& pr
  }
  
  void ComputeProfileMenuAvatarButtonPromoInfo(
