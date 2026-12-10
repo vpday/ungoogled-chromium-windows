@@ -222,7 +222,7 @@ def _compute_build_environment(source_tree: Path, target: WindowsTarget, rust_di
     os.environ['CXX'] = str(clang_bin / 'clang++')
     os.environ['AR'] = str(clang_bin / 'llvm-ar')
     os.environ['NM'] = str(clang_bin / 'llvm-nm')
-    os.environ['LD'] = str(clang_bin / 'llvm-link')
+    os.environ['LD'] = str(clang_bin / 'clang++')
     os.environ['LLVM_BIN'] = clang_bin_str
     os.environ['LLVM_BASE'] = str(llvm_base)
     os.environ['CXXFLAGS'] = f"-I{llvm_base}/include/c++/v1 -stdlib=libc++"
