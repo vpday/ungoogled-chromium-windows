@@ -79,7 +79,7 @@
  #endif
  
 +  if (alternate_font_name != AlternateFontName::kLastResort &&
-+      creation_params.CreationType() == kCreateFontByFamily) {
++      creation_params.CreationType() == FontFaceCreationType::kFamily) {
 +    if (IsFontFamilyBlocked(creation_params.Family())) {
 +      return nullptr;
 +    }
