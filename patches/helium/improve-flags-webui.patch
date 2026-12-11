@@ -92,7 +92,7 @@
  @media (max-width: 732px) {
 --- a/components/webui/flags/feature_entry.cc
 +++ b/components/webui/flags/feature_entry.cc
-@@ -108,6 +108,23 @@
+@@ -108,6 +108,22 @@
  #endif  // BUILDFLAG(IS_CHROMEOS)
    );
    DCHECK_LT(index, NumOptions());
@@ -101,15 +101,14 @@
 +       type == FeatureEntry::FEATURE_WITH_PARAMS_VALUE)) {
 +    const base::Feature& base_feature = *feature.feature;
 +    const bool is_enabled = base::FeatureList::IsEnabled(base_feature);
-+    const bool differs_from_default =
-+        is_enabled !=
-+        (base_feature.default_state == base::FEATURE_ENABLED_BY_DEFAULT);
++    const bool is_overridden =
++        base::FeatureList::GetStateIfOverridden(base_feature).has_value();
 +    const char* effective_state =
 +        is_enabled ? kGenericExperimentChoiceEnabled
 +                   : kGenericExperimentChoiceDisabled;
 +    const std::string description = base::StrCat(
 +        {kGenericExperimentChoiceDefault, " (", effective_state,
-+         differs_from_default ? "*" : "", ")"});
++         is_overridden ? "*" : "", ")"});
 +    return base::ASCIIToUTF16(description);
 +  }
 +
