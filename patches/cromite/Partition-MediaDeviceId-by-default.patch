@@ -1,12 +1,13 @@
 --- a/content/browser/renderer_host/media/media_devices_manager.cc
 +++ b/content/browser/renderer_host/media/media_devices_manager.cc
-@@ -1323,6 +1323,11 @@ void MediaDevicesManager::OnDevicesEnume
+@@ -1323,6 +1323,12 @@ void MediaDevicesManager::OnDevicesEnume
        }
      }
    }
 +#if !BUILDFLAG(IS_ANDROID)
 +  int video_input_index = static_cast<size_t>(MediaDeviceType::kMediaVideoInput);
-+  if (requested_types[video_input_index] && !has_permissions[video_input_index])
++  if (requested_types[video_input_index] &&
++      !permission_states[video_input_index].has_browser_permission)
 +    translation[video_input_index].clear();
 +#endif
  
