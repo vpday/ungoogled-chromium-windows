@@ -203,7 +203,7 @@
  #include "third_party/blink/public/common/manifest/manifest.h"
  #include "ui/gfx/image/image.h"
  
-@@ -48,6 +49,21 @@ GURL ContentFaviconDriver::GetActiveURL(
+@@ -48,6 +49,24 @@ GURL ContentFaviconDriver::GetActiveURL(
    return entry ? entry->GetURL() : GURL();
  }
  
@@ -213,6 +213,9 @@
 +  }
 +
 +  auto* const rfh = web_contents()->GetPrimaryMainFrame();
++  if (!rfh) {
++    return false;
++  }
 +  // A stopped load may still receive history results. Normal completion sends
 +  // candidates after the loading state changes, with downloads finishing later.
 +  const bool waiting_for_candidates =
@@ -225,7 +228,7 @@
  GURL ContentFaviconDriver::GetManifestURL(content::RenderFrameHost* rfh) {
    DocumentManifestData* document_data =
        DocumentManifestData::GetOrCreateForCurrentDocument(rfh);
-@@ -169,6 +185,23 @@ void ContentFaviconDriver::OnFaviconDele
+@@ -169,6 +188,23 @@ void ContentFaviconDriver::OnFaviconDele
                                  content::FaviconStatus().image);
  }
  
@@ -249,7 +252,7 @@
  void ContentFaviconDriver::DidUpdateFaviconURL(
      content::RenderFrameHost* rfh,
      const std::vector<blink::mojom::FaviconURLPtr>& candidates,
-@@ -263,7 +296,10 @@ void ContentFaviconDriver::DidFinishNavi
+@@ -263,7 +299,10 @@ void ContentFaviconDriver::DidFinishNavi
    DocumentManifestData* document_data =
        DocumentManifestData::GetOrCreateForCurrentDocument(
            navigation_handle->GetRenderFrameHost());
@@ -261,7 +264,7 @@
  
    // Wait till the user navigates to a new URL to start checking the cache
    // again. The cache may be ignored for non-reload navigations (e.g.
-@@ -278,6 +314,15 @@ void ContentFaviconDriver::DidFinishNavi
+@@ -278,6 +317,15 @@ void ContentFaviconDriver::DidFinishNavi
  
    // Get the favicon, either from history or request it from the net.
    FetchFavicon(url, navigation_handle->IsSameDocument());
@@ -269,7 +272,7 @@
 +  // A loaded document restored from BFCache does not send another favicon
 +  // update. Reuse its candidates, including an empty list, to finish the lookup.
 +  auto* const rfh = navigation_handle->GetRenderFrameHost();
-+  if (navigation_handle->IsServedFromBackForwardCache() &&
++  if (rfh && navigation_handle->IsServedFromBackForwardCache() &&
 +      rfh->IsDocumentOnLoadCompletedInMainFrame()) {
 +    OnUpdateCandidates(url, FaviconURLsFromContentFaviconURLs(rfh->FaviconURLs()),
 +                       GetManifestURL(rfh));
@@ -318,15 +321,15 @@
  #include "content/public/browser/web_contents.h"
  #include "content/public/common/url_constants.h"
  #include "ui/base/l10n/l10n_util.h"
-@@ -213,6 +215,7 @@ bool TabUIHelper::IsMonochromeFavicon()
+@@ -213,6 +215,7 @@
  
  ui::ImageModel TabUIHelper::GetFavicon() {
    if (pending_navigation_state_.has_value()) {
 +    retained_favicon_ = gfx::Image();
-     return pending_navigation_state_->favicon;
-   }
- 
-@@ -222,11 +225,13 @@ ui::ImageModel TabUIHelper::GetFavicon()
+     return pending_navigation_state_->favicon.IsEmpty()
+                ? GetDefaultFavicon()
+                : pending_navigation_state_->favicon;
+@@ -224,11 +227,13 @@
      const gfx::ImageSkia home_tab_icon =
          web_app_browser_controller->GetHomeTabIcon();
      if (!home_tab_icon.isNull()) {
@@ -340,43 +343,45 @@
          return ui::ImageModel::FromImageSkia(fallback_home_icon);
        }
      }
-@@ -238,9 +243,11 @@ ui::ImageModel TabUIHelper::GetFavicon()
+@@ -240,14 +245,56 @@
    // the window's active state -- rather than the global color scheme, which can
    // disagree and render the globe low-contrast ("dim") on some Linux themes
    // (e.g. the built-in PDF viewer). crbug.com/544891511
 -  const favicon::FaviconDriver* const favicon_driver =
 -      favicon::ContentFaviconDriver::FromWebContents(web_contents());
 -  if (!favicon_driver || !favicon_driver->FaviconIsValid()) {
+-    return GetDefaultFavicon();
+-  }
+-
+-  return ui::ImageModel::FromImage(
+-      favicon::GetTabFaviconMaybeDesaturatedOnError(web_contents()));
 +  content::WebContents* const contents = web_contents();
 +  const auto* driver = favicon::ContentFaviconDriver::FromWebContents(contents);
 +  gfx::Image favicon = favicon::GetTabFaviconMaybeDesaturatedOnError(contents);
 +  ui::ImageModel favicon_model;
 +  if (!driver || !driver->FaviconIsValid()) {
-     // Cache the model so repeated calls return an equal ImageModel; TabData
-     // compares favicons by value, and a fresh BindRepeating each call would
-     // never compare equal. The bound resolver still re-runs at raster time, so
-@@ -250,11 +257,46 @@ ui::ImageModel TabUIHelper::GetFavicon()
-           favicon::GetDefaultFaviconModel(base::BindRepeating(
-               &GetDefaultFaviconBackgroundColorId, tab().GetWeakPtr()));
-     }
--    return default_favicon_model_;
-+    favicon_model = default_favicon_model_;
++    favicon_model = GetDefaultFavicon();
 +  } else {
 +    favicon_model = ui::ImageModel::FromImage(favicon);
 +  }
 +
 +  auto* const rfh = contents->GetPrimaryMainFrame();
 +  const auto* entry = contents->GetController().GetLastCommittedEntry();
++  if (!rfh && !entry) {
++    retained_favicon_ = gfx::Image();
++    return favicon_model;
++  }
 +  // Discard preserves the navigation entry but replaces the live document.
 +  // Use the entry until a document commits, including after WasDiscarded()
 +  // resets at the start of the restoration navigation.
-+  const bool use_saved_entry = entry && rfh->GetLastCommittedURL().is_empty();
++  const bool use_saved_entry = entry && (!rfh || rfh->GetLastCommittedURL().is_empty());
 +  const GURL& page_url =
 +      use_saved_entry ? entry->GetURL() : rfh->GetLastCommittedURL();
 +  const url::Origin page_origin =
 +      use_saved_entry ? url::Origin::Create(page_url)
 +                      : rfh->GetLastCommittedOrigin();
-+  if (!driver || !page_url.SchemeIsHTTPOrHTTPS() || rfh->IsErrorDocument() ||
++  if (!driver || !page_url.SchemeIsHTTPOrHTTPS() ||
++      (rfh && rfh->IsErrorDocument()) ||
 +      (use_saved_entry && entry->GetPageType() == content::PAGE_TYPE_ERROR)) {
 +    retained_favicon_ = gfx::Image();
 +    return favicon_model;
@@ -391,10 +396,8 @@
 +                            ? favicon
 +                            : gfx::Image();
 +    return favicon_model;
-   }
- 
--  return ui::ImageModel::FromImage(
--      favicon::GetTabFaviconMaybeDesaturatedOnError(web_contents()));
++  }
++
 +  if (!retained_favicon_origin_.IsSameOriginWith(page_origin) ||
 +      (!use_saved_entry && !driver->ShouldWaitForFavicon())) {
 +    retained_favicon_ = gfx::Image();
@@ -424,7 +427,7 @@
    ui::ImageModel GetFavicon();
  
    // Return true if the throbber should be hidden during a page load.
-@@ -161,6 +164,10 @@ class TabUIHelper : public tabs::Content
+@@ -163,6 +166,10 @@ class TabUIHelper : public tabs::Content
    // at raster time. crbug.com/544891511
    ui::ImageModel default_favicon_model_;
  

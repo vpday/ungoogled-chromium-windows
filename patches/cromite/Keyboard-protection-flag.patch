@@ -1,14 +1,17 @@
 --- a/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
 +++ b/ui/events/keycodes/dom/dom_keyboard_layout_map_win.cc
-@@ -75,6 +75,12 @@ uint32_t DomKeyboardLayoutMapWin::GetKey
+@@ -75,6 +75,15 @@ uint32_t DomKeyboardLayoutMapWin::GetKey
        iter != keyboard_layout_handles_.end())
      std::iter_swap(keyboard_layout_handles_.begin(), iter);
  
 +  HKL actual_layout = GetKeyboardLayout(0);
 +  keyboard_layout_handles_.clear();
-+  keyboard_layout_handles_.resize(1);
-+  keyboard_layout_handles_[0] = LoadKeyboardLayoutA("00000409", KLF_ACTIVATE);
-+  ActivateKeyboardLayout(actual_layout, KLF_SETFORPROCESS);
++  if (HKL us_layout = LoadKeyboardLayoutA("00000409", KLF_ACTIVATE)) {
++    keyboard_layout_handles_.push_back(us_layout);
++    if (actual_layout) {
++      ActivateKeyboardLayout(actual_layout, KLF_SETFORPROCESS);
++    }
++  }
 +
    return keyboard_layout_handles_.size();
  }

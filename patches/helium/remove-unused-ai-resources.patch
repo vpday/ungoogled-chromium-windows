@@ -1,6 +1,6 @@
 --- a/chrome/chrome_paks.gni
 +++ b/chrome/chrome_paks.gni
-@@ -142,9 +142,6 @@ template("chrome_extra_paks") {
+@@ -142,9 +142,6 @@
        "$root_gen_dir/chrome/browser_resources.pak",
        "$root_gen_dir/chrome/chrome_unscaled_resources.pak",
        "$root_gen_dir/chrome/common_resources.pak",
@@ -10,7 +10,7 @@
        "$root_gen_dir/chrome/saved_tab_groups_unsupported_resources.pak",
        "$root_gen_dir/components/autofill/core/browser/geo/autofill_address_rewriter_resources.pak",
        "$root_gen_dir/components/autofill/core/browser/geo/autofill_alternative_state_name_map_resources.pak",
-@@ -237,12 +234,9 @@ template("chrome_extra_paks") {
+@@ -237,12 +234,9 @@
        sources += [
          "$root_gen_dir/chrome/about_sys_resources.pak",
          "$root_gen_dir/chrome/access_code_cast_resources.pak",
@@ -23,7 +23,7 @@
          "$root_gen_dir/chrome/browser/indigo/resources/indigo_browser_resources.pak",
          "$root_gen_dir/chrome/certificate_manager_resources.pak",
          "$root_gen_dir/chrome/contextual_cueing_internals_resources.pak",
-@@ -254,13 +248,10 @@ template("chrome_extra_paks") {
+@@ -254,13 +248,10 @@
          "$root_gen_dir/chrome/drive_picker_host_untrusted_resources.pak",
          "$root_gen_dir/chrome/feedback_resources.pak",
          "$root_gen_dir/chrome/gaia_auth_host_resources.pak",
@@ -37,7 +37,7 @@
          "$root_gen_dir/chrome/new_tab_footer_resources.pak",
          "$root_gen_dir/chrome/omnibox_everywhere_resources.pak",
          "$root_gen_dir/chrome/omnibox_popup_resources.pak",
-@@ -526,10 +517,7 @@ template("chrome_extra_paks") {
+@@ -526,10 +517,7 @@
      }
  
      if (is_win || is_mac || is_linux || is_chromeos || is_desktop_android) {
@@ -49,12 +49,12 @@
        deps += [
          "//chrome/browser/resources/discards:resources",
          "//chrome/browser/ttc/resources",
-@@ -537,14 +525,12 @@ template("chrome_extra_paks") {
+@@ -537,14 +525,11 @@
      }
  
      if (is_win || is_mac || is_linux || is_chromeos) {
 -      sources += [ "$root_gen_dir/chrome/skills_resources.pak" ]
-       deps += [ "//chrome/browser/resources/skills:resources" ]
+-      deps += [ "//chrome/browser/resources/skills:resources" ]
      }
  
      if (enable_extensions_core) {
@@ -64,14 +64,15 @@
          "$root_gen_dir/chrome/extensions_resources.pak",
          "$root_gen_dir/extensions/extensions_renderer_generated_resources.pak",
          "$root_gen_dir/extensions/extensions_renderer_resources.pak",
-@@ -592,7 +578,6 @@ template("chrome_extra_paks") {
+@@ -592,8 +577,6 @@
      }
  
      if (enable_compose) {
 -      sources += [ "$root_gen_dir/chrome/compose_resources.pak" ]
-       deps += [ "//chrome/browser/resources/compose:resources" ]
+-      deps += [ "//chrome/browser/resources/compose:resources" ]
      }
  
+     if (enterprise_watermark) {
 --- a/chrome/browser/extensions/component_loader.cc
 +++ b/chrome/browser/extensions/component_loader.cc
 @@ -811,8 +811,6 @@ void ComponentLoader::AddDefaultComponen

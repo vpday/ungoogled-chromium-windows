@@ -61,3 +61,13 @@
    // Ensure that we're blocking re-entrancy.
    DCHECK(processing_events_);
    DCHECK(has_connection_event_listener_);
+@@ -457,6 +464,9 @@
+ void NavigatorGamepad::DispatchGamepadRawInputChangedEvent(
+     uint32_t index,
+     const GamepadStateCompareResult& compare_result) {
++  if (::features::IsRestrictGamepadAccessEnabled()) {
++    return;
++  }
+   CHECK(processing_events_);
+   CHECK(has_input_changed_event_listener_);
+   CHECK(gamepads_[index]);

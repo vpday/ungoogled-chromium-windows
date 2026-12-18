@@ -1,5 +1,14 @@
 --- a/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
 +++ b/third_party/search_engines_data/resources/definitions/prepopulated_engines.json
+@@ -37,7 +37,7 @@
+     "baidu": {
+       "name": "\u767e\u5ea6",
+       "keyword": "baidu.com",
+-      "favicon_url": "https://www.baidu.com/favicon.ico",
++      "favicon_url": "",
+       "search_url": "https://www.baidu.com/#ie={inputEncoding}&wd={searchTerms}",
+       "alternate_urls": [
+         "https://www.baidu.com/s?ie={inputEncoding}&wd={searchTerms}",
 @@ -52,9 +52,9 @@
      "bing": {
        "name": "Microsoft Bing",
@@ -21,6 +30,24 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_BRAVE",
        "search_url": "https://search.brave.com/search?q={searchTerms}",
        "suggest_url": "https://search.brave.com/api/suggest?q={searchTerms}&rich=true&rich_verticals=true",
+@@ -102,7 +102,7 @@
+     "coccoc": {
+       "name": "Cốc Cốc",
+       "keyword": "coccoc.com",
+-      "favicon_url": "https://coccoc.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_COCCOC",
+       "search_url": "https://coccoc.com/search#query={searchTerms}",
+       "type": "SEARCH_ENGINE_COCCOC",
+@@ -112,7 +112,7 @@
+     "daum": {
+       "name": "Daum",
+       "keyword": "daum.net",
+-      "favicon_url": "https://search.daum.net/favicon.ico",
++      "favicon_url": "",
+       "search_url": "https://search.daum.net/search?w=tot&DA=JU5&q={searchTerms}",
+       "suggest_url": "https://suggest.search.daum.net/sushi/opensearch/pc?q={searchTerms}&DA=JU6",
+       "type": "SEARCH_ENGINE_DAUM",
 @@ -122,9 +122,9 @@
      "duckduckgo": {
        "name": "DuckDuckGo",
@@ -45,6 +72,24 @@
        "search_url": "https://www.ecosia.org/search?q={searchTerms}",
        "suggest_url": "https://ac.ecosia.org?q={searchTerms}&mkt={language}&type=list&language={language}",
        "new_tab_url": "https://www.ecosia.org/newtab/",
+@@ -166,7 +166,7 @@
+       "keyword": "freespoke",
+       "search_url": "https://freespoke.com/search/web?q={searchTerms}",
+       "suggest_url": "https://api-lb.freespoke.com/typeahead/v1/browser?q={searchTerms}",
+-      "favicon_url": "https://freespoke.com/favicon-16x16.png",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_FREESPOKE",
+       "type": "SEARCH_ENGINE_FREESPOKE",
+       "id": 114
+@@ -188,7 +188,7 @@
+     "info_com": {
+       "name": "Info.com",
+       "keyword": "info.com",
+-      "favicon_url": "https://www.info.com/static/www.info.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_INFO",
+       "search_url": "https://www.info.com/serp?q={searchTerms}&segment=info.0472",
+       "type": "SEARCH_ENGINE_INFO_COM",
 @@ -201,7 +201,7 @@
        "search_url": "https://kagi.com/search?q={searchTerms}",
        "suggest_url": "https://kagisuggest.com/api/autosuggest?q={searchTerms}",
@@ -54,6 +99,108 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_KAGI",
        "type": "SEARCH_ENGINE_KAGI",
        "id": 115
+@@ -210,7 +210,7 @@
+     "karma": {
+       "name": "Karma Search",
+       "keyword": "karmasearch.org",
+-      "favicon_url": "https://karmasearch.org/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_KARMA",
+       "search_url": "https://karmasearch.org/search?q={searchTerms}",
+       "suggest_url": "https://api.karmasearch.org/search/autosuggest?q={searchTerms}",
+@@ -232,7 +232,7 @@
+     "lilo": {
+       "name": "Lilo",
+       "keyword": "lilo.org",
+-      "favicon_url": "https://www.lilo.org/wp-content/themes/jarvis_wp/ajans/assets/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_LILO",
+       "search_url": "https://search.lilo.org/?q={searchTerms}",
+       "suggest_url": "https://search.lilo.org/api/?service=suggestions&action=suggest&q={searchTerms}&f=chr&l={language}",
+@@ -244,7 +244,7 @@
+     "mail_ru": {
+       "name": "@MAIL.RU",
+       "keyword": "mail.ru",
+-      "favicon_url": "https://go.imgsmail.ru/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_MAILRU",
+       "search_url": "https://go.mail.ru/search?q={searchTerms}&{mailru:referralID}&fr=ch_omnibox",
+       "alternate_urls": [
+@@ -259,7 +259,7 @@
+     "mojeek": {
+       "name": "Mojeek",
+       "keyword": "mojeek.com",
+-      "favicon_url": "https://www.mojeek.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_MOJEEK",
+       "search_url": "https://www.mojeek.com/search?q={searchTerms}",
+       "type": "SEARCH_ENGINE_MOJEEK",
+@@ -269,7 +269,7 @@
+     "naver": {
+       "name": "\ub124\uc774\ubc84",
+       "keyword": "naver.com",
+-      "favicon_url": "https://ssl.pstatic.net/sstatic/search/favicon/favicon_140327.ico",
++      "favicon_url": "",
+       "search_url": "https://search.naver.com/search.naver?ie={inputEncoding}&query={searchTerms}&sm=chr_hty",
+       "suggest_url": "https://ac.search.naver.com/nx/ac?of=os&ie={inputEncoding}&q={searchTerms}&oe={outputEncoding}",
+       "type": "SEARCH_ENGINE_NAVER",
+@@ -279,7 +279,7 @@
+     "nona": {
+       "name": "Nona",
+       "keyword": "nona.de",
+-      "favicon_url": "https://www.nona.de/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_NONA",
+       "search_url": "https://www.nona.de/?q={searchTerms}",
+       "suggest_url": "https://www.nona.de/autocomplete/?q={searchTerms}",
+@@ -290,7 +290,7 @@
+     "oceanhero":{
+       "name": "OceanHero",
+       "keyword": "oceanhero.today",
+-      "favicon_url": "https://oceanhero.today/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_OCEANHERO",
+       "search_url": "https://oceanhero.today/web?q={searchTerms}",
+       "suggest_url": "https://api.oceanhero.today/suggestions?q={searchTerms}",
+@@ -309,7 +309,7 @@
+     "panda": {
+       "name": "WWF Panda Search",
+       "keyword": "panda-search.org",
+-      "favicon_url": "https://panda-search.org/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_PANDA",
+       "search_url": "https://panda-search.org/search/?q={searchTerms}",
+       "suggest_url": "https://suggest.panda-search.org/suggest?q={searchTerms}",
+@@ -320,9 +320,9 @@
+     "perplexity": {
+       "name": "Perplexity",
+       "keyword": "perplexity.ai",
+-      "favicon_url": "https://www.perplexity.ai/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_PERPLEXITY",
+-      "logo_url": "https://frontend-cdn.perplexity.ai/_agi_assets/chrome/new-tab-logo-v1.png",
++      "logo_url": "",
+       "search_url": "https://www.perplexity.ai/search?q={searchTerms}",
+       "suggest_url": "https://suggest.perplexity.ai/suggest?q={searchTerms}",
+       "type": "SEARCH_ENGINE_PERPLEXITY",
+@@ -344,7 +344,7 @@
+     "privacywall": {
+       "name": "PrivacyWall",
+       "keyword": "privacywall.org",
+-      "favicon_url": "https://www.privacywall.org/images/favicon_32x32.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_PRIVACYWALL",
+       "search_url": "https://www.privacywall.org/search/secure/?q={searchTerms}",
+       "suggest_url": "https://search.privacywall.org/suggest.php?q={searchTerms}",
+@@ -356,7 +356,7 @@
+     "quendu": {
+       "name": "Quendu.com",
+       "keyword": "quendu.com",
+-      "favicon_url": "https://quendu.com/assets/favicon-48x48.png",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_QUENDU",
+       "search_url": "https://www.quendu.com/search?q={searchTerms}",
+       "suggest_url": "https://www.quendu.com/suggest?query={searchTerms}",
 @@ -367,7 +367,7 @@
      "qwant": {
        "name": "Qwant",
@@ -63,6 +210,33 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_QWANT",
        "search_url": "https://www.qwant.com/?q={searchTerms}",
        "suggest_url": "https://api.qwant.com/api/suggest/?q={searchTerms}",
+@@ -391,7 +391,7 @@
+     "seznam": {
+       "name": "Seznam.cz",
+       "keyword": "seznam",
+-      "favicon_url": "https://search.seznam.cz/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_SEZNAM",
+       "search_url": "https://search.seznam.cz/?q={searchTerms}",
+       "suggest_url": "https://suggest.seznam.cz/fulltext_ff?phrase={searchTerms}",
+@@ -409,7 +409,7 @@
+     "so_360": {
+       "name": "360",
+       "keyword": "so.com",
+-      "favicon_url": "https://www.so.com/favicon.ico",
++      "favicon_url": "",
+       "search_url": "https://www.so.com/s?ie={inputEncoding}&q={searchTerms}",
+       "alternate_urls": [
+         "https://m.so.com/s?ie={inputEncoding}&q={searchTerms}",
+@@ -423,7 +423,7 @@
+     "sogou": {
+       "name": "\u641c\u72d7",
+       "keyword": "sogou.com",
+-      "favicon_url": "https://www.sogou.com/images/logo/old/favicon.ico",
++      "favicon_url": "",
+       "search_url": "https://www.sogou.com/web?ie={inputEncoding}&query={searchTerms}",
+       "alternate_urls": [
+         "https://m.sogou.com/web/{google:pathWildcard}?ie={inputEncoding}&keyword={searchTerms}"
 @@ -436,7 +436,7 @@
      "startpage": {
        "name": "Startpage",
@@ -72,3 +246,384 @@
        "base_builtin_resource_id": "SEARCH_ENGINE_STARTPAGE",
        "search_url": "https://www.startpage.com/sp/search?q={searchTerms}",
        "suggest_url": "https://www.startpage.com/osuggestions?q={searchTerms}",
+@@ -447,7 +447,7 @@
+     "yahoo": {
+       "name": "Yahoo!",
+       "keyword": "yahoo.com",
+-      "favicon_url": "https://search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas_sfp&p={searchTerms}",
+       "suggest_url": "https://search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas_sfp&command={searchTerms}",
+@@ -459,7 +459,7 @@
+     "yahoo_ar": {
+       "name": "Yahoo! Argentina",
+       "keyword": "ar.yahoo.com",
+-      "favicon_url": "https://ar.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://ar.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://ar.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -470,7 +470,7 @@
+     "yahoo_at": {
+       "name": "Yahoo Search",
+       "keyword": "at.yahoo.com",
+-      "favicon_url": "https://at.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://at.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://at.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -493,7 +493,7 @@
+     "yahoo_au": {
+       "name": "Yahoo!",
+       "keyword": "au.yahoo.com",
+-      "favicon_url": "https://au.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://au.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://au.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -504,7 +504,7 @@
+     "yahoo_br": {
+       "name": "Yahoo! Brasil",
+       "keyword": "br.yahoo.com",
+-      "favicon_url": "https://br.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://br.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://br.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -515,7 +515,7 @@
+     "yahoo_ca": {
+       "name": "Yahoo! Canada",
+       "keyword": "ca.yahoo.com",
+-      "favicon_url": "https://ca.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://ca.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://ca.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -526,7 +526,7 @@
+     "yahoo_ch": {
+       "name": "Yahoo! Schweiz",
+       "keyword": "ch.yahoo.com",
+-      "favicon_url": "https://ch.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://ch.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://ch.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -537,7 +537,7 @@
+     "yahoo_cl": {
+       "name": "Yahoo! Chile",
+       "keyword": "cl.yahoo.com",
+-      "favicon_url": "https://cl.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://cl.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://cl.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -548,7 +548,7 @@
+     "yahoo_co": {
+       "name": "Yahoo! Colombia",
+       "keyword": "co.yahoo.com",
+-      "favicon_url": "https://co.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://co.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://co.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -559,7 +559,7 @@
+     "yahoo_de": {
+       "name": "Yahoo Search",
+       "keyword": "de.yahoo.com",
+-      "favicon_url": "https://de.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://de.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://de.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -582,7 +582,7 @@
+     "yahoo_dk": {
+       "name": "Yahoo Search",
+       "keyword": "dk.yahoo.com",
+-      "favicon_url": "https://dk.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://dk.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://dk.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -605,7 +605,7 @@
+     "yahoo_emea": {
+       "name": "Yahoo Search",
+       "keyword": "emea.yahoo.com",
+-      "favicon_url": "https://emea.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://emea.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://emea.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -628,7 +628,7 @@
+     "yahoo_es": {
+       "name": "Yahoo Búsquedas",
+       "keyword": "es.yahoo.com",
+-      "favicon_url": "https://es.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://es.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://es.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -651,7 +651,7 @@
+     "yahoo_fi": {
+       "name": "Yahoo Search",
+       "keyword": "fi.yahoo.com",
+-      "favicon_url": "https://fi.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://fi.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://fi.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -674,7 +674,7 @@
+     "yahoo_fr": {
+       "name": "Yahoo Recherche",
+       "keyword": "fr.yahoo.com",
+-      "favicon_url": "https://fr.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://fr.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://fr.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -697,7 +697,7 @@
+     "yahoo_hk": {
+       "name": "Yahoo! Hong Kong",
+       "keyword": "hk.yahoo.com",
+-      "favicon_url": "https://hk.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://hk.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://hk.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -708,7 +708,7 @@
+     "yahoo_id": {
+       "name": "Yahoo! Indonesia",
+       "keyword": "id.yahoo.com",
+-      "favicon_url": "https://id.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://id.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://id.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -719,7 +719,7 @@
+     "yahoo_in": {
+       "name": "Yahoo! India",
+       "keyword": "in.yahoo.com",
+-      "favicon_url": "https://in.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://in.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://in.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -730,7 +730,7 @@
+     "yahoo_it": {
+       "name": "Ricerca di Yahoo",
+       "keyword": "it.yahoo.com",
+-      "favicon_url": "https://it.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://it.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://it.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -753,9 +753,9 @@
+     "yahoo_jp": {
+       "name": "Yahoo! JAPAN",
+       "keyword": "yahoo.co.jp",
+-      "favicon_url": "https://search.yahoo.co.jp/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO_JP",
+-      "logo_url": "https://s.yimg.jp/images/search/top/yjlogo.png",
++      "logo_url": "",
+       "search_url": "https://search.yahoo.co.jp/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://search.yahooapis.jp/AssistSearchService/V2/webassistSearch?p={searchTerms}&appid=oQsoxcyxg66enp0TYoirkKoryq6rF8bK76mW0KYxZ0v0WPLtn.Lix6wy8F_LwGWHUII-&output=fxjson&fr=crmas",
+       "new_tab_url": "https://search.yahoo.co.jp/?fr=crmas_dt",
+@@ -777,9 +777,9 @@
+     "yahoo_jp_next": {
+       "name": "Yahoo! JAPAN",
+       "keyword": "yahoo.co.jp",
+-      "favicon_url": "https://search.yahoo.co.jp/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO_JP",
+-      "logo_url": "https://s.yimg.jp/images/search/top/yjlogo.png",
++      "logo_url": "",
+       "search_url": "https://search.yahoo.co.jp/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://search.yahooapis.jp/AssistSearchService/V2/webassistSearch?p={searchTerms}&appid=oQsoxcyxg66enp0TYoirkKoryq6rF8bK76mW0KYxZ0v0WPLtn.Lix6wy8F_LwGWHUII-&output=fxjson&fr=crmas",
+       "new_tab_url": "https://search.yahoo.co.jp/?fr=crmas_dt",
+@@ -800,7 +800,7 @@
+     "yahoo_mx": {
+       "name": "Yahoo! M\u00e9xico",
+       "keyword": "mx.yahoo.com",
+-      "favicon_url": "https://mx.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://mx.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://mx.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -811,7 +811,7 @@
+     "yahoo_my": {
+       "name": "Yahoo! Malaysia",
+       "keyword": "malaysia.yahoo.com",
+-      "favicon_url": "https://malaysia.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://malaysia.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://malaysia.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -822,7 +822,7 @@
+     "yahoo_nl": {
+       "name": "Yahoo Search",
+       "keyword": "nl.yahoo.com",
+-      "favicon_url": "https://nl.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://nl.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://nl.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -845,7 +845,7 @@
+     "yahoo_nz": {
+       "name": "Yahoo! New Zealand",
+       "keyword": "nz.yahoo.com",
+-      "favicon_url": "https://nz.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://nz.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://nz.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -856,7 +856,7 @@
+     "yahoo_pe": {
+       "name": "Yahoo! Per\u00fa",
+       "keyword": "pe.yahoo.com",
+-      "favicon_url": "https://pe.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://pe.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://pe.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -867,7 +867,7 @@
+     "yahoo_ph": {
+       "name": "Yahoo! Philippines",
+       "keyword": "ph.yahoo.com",
+-      "favicon_url": "https://ph.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://ph.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://ph.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -878,7 +878,7 @@
+     "yahoo_se": {
+       "name": "Yahoo Search",
+       "keyword": "se.yahoo.com",
+-      "favicon_url": "https://se.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://se.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://se.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -901,7 +901,7 @@
+     "yahoo_sg": {
+       "name": "Yahoo! Singapore",
+       "keyword": "sg.yahoo.com",
+-      "favicon_url": "https://sg.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://sg.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://sg.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -912,7 +912,7 @@
+     "yahoo_th": {
+       "name": "Yahoo! \u0e1b\u0e23\u0e30\u0e40\u0e17\u0e28\u0e44\u0e17\u0e22",
+       "keyword": "th.yahoo.com",
+-      "favicon_url": "https://th.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://th.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://th.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -923,7 +923,7 @@
+     "yahoo_tr": {
+       "name": "Yahoo! T\u00fcrkiye",
+       "keyword": "tr.yahoo.com",
+-      "favicon_url": "https://tr.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://tr.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://tr.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -934,7 +934,7 @@
+     "yahoo_tw": {
+       "name": "Yahoo!\u5947\u6469",
+       "keyword": "tw.yahoo.com",
+-      "favicon_url": "https://tw.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://tw.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&fr=crmas&p={searchTerms}",
+       "suggest_url": "https://tw.search.yahoo.com/sugg/chrome?output=fxjson&appid=crmas&command={searchTerms}",
+@@ -945,7 +945,7 @@
+     "yahoo_uk": {
+       "name": "Yahoo Search",
+       "keyword": "uk.yahoo.com",
+-      "favicon_url": "https://uk.search.yahoo.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YAHOO",
+       "search_url": "https://uk.search.yahoo.com/search{google:pathWildcard}?ei={inputEncoding}&p={searchTerms}",
+       "suggest_url": "https://uk.search.yahoo.com/sugg/chrome?output=fxjson&command={searchTerms}",
+@@ -968,9 +968,9 @@
+     "yandex_com": {
+       "name": "Yandex",
+       "keyword": "yandex.com",
+-      "favicon_url": "https://yastatic.net/s3/web4static/_/v2/v9YNE_BX0evwMHbDyd0NZv8ReK0.png",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YANDEX",
+-      "logo_url": "https://storage.ape.yandex.net/get/browser/Doodles/chrome_com/logo.png",
++      "logo_url": "",
+       "search_url": "https://yandex.com/{yandex:searchPath}?text={searchTerms}",
+       "suggest_url": "https://suggest.yandex.com/suggest-ff.cgi?part={searchTerms}&{google:cursorPosition}",
+       "image_url": "https://yandex.com/images/search?rpt=imageview",
+@@ -994,9 +994,9 @@
+     "yandex_by": {
+       "name": "\u042f\u043d\u0434\u0435\u043a\u0441",
+       "keyword": "yandex.by",
+-      "favicon_url": "https://yastatic.net/s3/web4static/_/v2/v9YNE_BX0evwMHbDyd0NZv8ReK0.png",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YANDEX",
+-      "logo_url": "https://storage.ape.yandex.net/get/browser/Doodles/chrome_ru/logo.png",
++      "logo_url": "",
+       "search_url": "https://yandex.by/{yandex:searchPath}?text={searchTerms}",
+       "suggest_url": "https://suggest.yandex.by/suggest-ff.cgi?part={searchTerms}&{google:cursorPosition}",
+       "image_url": "https://yandex.by/images/search/?rpt=imageview",
+@@ -1009,9 +1009,9 @@
+     "yandex_kz": {
+       "name": "\u042f\u043d\u0434\u0435\u043a\u0441",
+       "keyword": "yandex.kz",
+-      "favicon_url": "https://yastatic.net/lego/_/pDu9OWAQKB0s2J9IojKpiS_Eho.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YANDEX",
+-      "logo_url": "https://storage.ape.yandex.net/get/browser/Doodles/chrome_kz/logo.png",
++      "logo_url": "",
+       "search_url": "https://yandex.kz/{yandex:searchPath}?text={searchTerms}",
+       "suggest_url": "https://suggest.yandex.kz/suggest-ff.cgi?part={searchTerms}&{google:cursorPosition}",
+       "image_url": "https://yandex.kz/images/search/?rpt=imageview",
+@@ -1024,9 +1024,9 @@
+     "yandex_ru": {
+       "name": "\u042f\u043d\u0434\u0435\u043a\u0441",
+       "keyword": "yandex.ru",
+-      "favicon_url": "https://yastatic.net/lego/_/pDu9OWAQKB0s2J9IojKpiS_Eho.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YANDEX",
+-      "logo_url": "https://storage.ape.yandex.net/get/browser/Doodles/chrome_ru/logo.png",
++      "logo_url": "",
+       "search_url": "https://yandex.ru/{yandex:searchPath}?text={searchTerms}&{yandex:referralID}",
+       "suggest_url": "https://suggest.yandex.ru/suggest-ff.cgi?part={searchTerms}&{google:cursorPosition}",
+       "image_url": "https://yandex.ru/images/search/?rpt=imageview",
+@@ -1039,9 +1039,9 @@
+     "yandex_tr": {
+       "name": "Yandex",
+       "keyword": "yandex.com.tr",
+-      "favicon_url": "https://yastatic.net/lego/_/rBTjd6UOPk5913OSn5ZQVYMTQWQ.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YANDEX",
+-      "logo_url": "https://storage.ape.yandex.net/get/browser/Doodles/chrome_tr/logo.png",
++      "logo_url": "",
+       "search_url": "https://yandex.com.tr/{yandex:searchPath}?text={searchTerms}",
+       "suggest_url": "https://suggest.yandex.com.tr/suggest-ff.cgi?part={searchTerms}&{google:cursorPosition}",
+       "image_url": "https://yandex.com.tr/gorsel/search?rpt=imageview",
+@@ -1054,7 +1054,7 @@
+     "yep": {
+       "name": "Yep",
+       "keyword": "yep.com",
+-      "favicon_url": "https://cdn.yep.com/static/meta/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YEP",
+       "search_url": "https://yep.com/web?q={searchTerms}",
+       "suggest_url": "https://api.yep.com/ac/?query={searchTerms}&os=true",
+@@ -1065,7 +1065,7 @@
+     "you": {
+       "name": "You.com",
+       "keyword": "you.com",
+-      "favicon_url": "https://api.you.com/favicon.ico",
++      "favicon_url": "",
+       "base_builtin_resource_id": "SEARCH_ENGINE_YOU",
+       "search_url": "https://you.com/search?tbm=youchat&q={searchTerms}",
+       "suggest_url": "https://you.com/api/ac?domain=default&q={searchTerms}",

@@ -25,18 +25,20 @@
    registry->RegisterIntegerPref(prefs::kPdfInfoBarTimesShown, 0);
 --- a/chrome/browser/ui/startup/infobar_utils.cc
 +++ b/chrome/browser/ui/startup/infobar_utils.cc
-@@ -290,6 +290,11 @@ void AddInfoBarsIfNecessary(BrowserWindo
-   }
- #endif
+@@ -307,7 +307,12 @@ void AddInfoBarsIfNecessary(BrowserWindo
+ #endif  // BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
  
+   // The default browser prompt should only be shown after the first run.
+-  if (is_first_run == chrome::startup::IsFirstRun::kNo) {
 +  PrefService* local_state = g_browser_process->local_state();
-+  if (local_state && local_state->GetBoolean(prefs::kDefaultBrowserInfobarRejected)) {
-+    return;
-+  }
-+
- #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
-   if (is_web_app ||
-       startup_command_line.HasSwitch(switches::kNoDefaultBrowserCheck) ||
++  const bool default_browser_rejected =
++      local_state &&
++      local_state->GetBoolean(prefs::kDefaultBrowserInfobarRejected);
++  if (is_first_run == chrome::startup::IsFirstRun::kNo &&
++      !default_browser_rejected) {
+ #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+     if (base::FeatureList::IsEnabled(features::kSeparateDefaultAndPinPrompt)) {
+       const int seed = features::kSeparateDefaultAndPinPromptRandSeed.Get();
 --- a/chrome/browser/ui/startup/default_browser_prompt/default_browser_infobar_delegate.cc
 +++ b/chrome/browser/ui/startup/default_browser_prompt/default_browser_infobar_delegate.cc
 @@ -7,14 +7,17 @@

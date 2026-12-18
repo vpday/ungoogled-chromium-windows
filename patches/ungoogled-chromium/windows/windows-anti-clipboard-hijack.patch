@@ -242,10 +242,12 @@
  
  namespace blink {
  
-@@ -137,6 +139,49 @@ DataTransfer* CreateBeforeInputDataTrans
+@@ -135,6 +137,49 @@
+   }
+   return DataTransfer::Create(DataTransfer::kCopyAndPaste,
                                DataTransferAccessPolicy::kReadable, data_object);
- }
- 
++}
++
 +String CleanBlindWatermarks(const String& str) {
 +  if (str.empty())
 +    return str;
@@ -287,12 +289,10 @@
 +    }
 +  }
 +  return false;
-+}
-+
- }  // namespace
+ }
  
- bool ClipboardCommands::CanReadClipboard(LocalFrame& frame,
-@@ -274,6 +319,19 @@ bool ClipboardCommands::DispatchClipboar
+ }  // namespace
+@@ -274,6 +319,19 @@
            : DataObject::CreateFromClipboard(target->GetExecutionContext(),
                                              system_clipboard, paste_mode));
  
@@ -312,7 +312,7 @@
    bool no_default_processing = false;
    {
      base::AutoReset<ExecutionContextClipboardEventState::State> reset =
-@@ -284,8 +342,60 @@ bool ClipboardCommands::DispatchClipboar
+@@ -284,9 +342,61 @@
      target->DispatchEvent(*evt);
      no_default_processing = evt->defaultPrevented();
    }
@@ -323,7 +323,8 @@
 +    frame.Selection().SetSelection(snapshot_selection, SetSelectionOptions());
 +  }
 +
-   if (no_default_processing && policy == DataTransferAccessPolicy::kWritable) {
+   if (no_default_processing && policy == DataTransferAccessPolicy::kWritable &&
+       frame.GetEditor().IsExecutingCommandDocumentCurrent()) {
 -    frame.GetSystemClipboard()->WriteDataObject(data_transfer->GetDataObject());
 +    DataObject* data_object = data_transfer->GetDataObject();
 +    const bool is_exempt =

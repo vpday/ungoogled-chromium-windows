@@ -20,9 +20,66 @@
  
  import * as Root from '../../core/root/root.js';
  import * as Main from '../main/main.js';
+--- a/third_party/devtools-frontend/src/front_end/entrypoints/devtools_app/BUILD.gn
++++ b/third_party/devtools-frontend/src/front_end/entrypoints/devtools_app/BUILD.gn
+@@ -34,7 +34,6 @@
+     "../../panels/timeline:meta",
+     "../../panels/web_audio:meta",
+     "../../panels/webauthn:meta",
+-    "../../panels/whats_new:meta",
+     "../main:bundle",
+     "../shell",
+   ]
 --- a/third_party/devtools-frontend/src/front_end/entrypoints/main/MainImpl.ts
 +++ b/third_party/devtools-frontend/src/front_end/entrypoints/main/MainImpl.ts
-@@ -921,8 +921,10 @@ export class MainMenuItem implements UI.
+@@ -43,7 +43,6 @@
+ import * as SDK from '../../core/sdk/sdk.js';
+ import * as Foundation from '../../foundation/foundation.js';
+ import * as AiAssistanceModel from '../../models/ai-utils/ai-utils.js';
+-import * as Badges from '../../models/badges/badges.js';
+ import * as CommentManager from '../../models/comment_manager/comment_manager.js';
+ import * as CrUXManager from '../../models/crux-manager/crux-manager.js';
+ import * as Persistence from '../../models/persistence/persistence.js';
+@@ -128,8 +127,6 @@
+ const str_ = i18n.i18n.registerUIStrings('entrypoints/main/MainImpl.ts', UIStrings);
+ const i18nString = i18n.i18n.getLocalizedString.bind(undefined, str_);
+ 
+-let loadedPanelCommonModule: typeof PanelCommon|undefined;
+-
+ const WINDOW_LOCAL_STORAGE: Common.Settings.SettingsBackingStore = {
+   register(_setting: string): void{},
+   async get(setting: string): Promise<string> {
+@@ -475,29 +472,6 @@
+     UI.ShortcutRegistry.ShortcutRegistry.instance({forceNew: true, actionRegistry: actionRegistryInstance});
+     this.#registerMessageSinkListener();
+ 
+-    // Initialize `GDPClient` and `UserBadges` for Google Developer Program integration
+-    if (Host.GdpClient.isGdpProfilesAvailable()) {
+-      void Host.GdpClient.GdpClient.instance().getProfile().then(getProfileResponse => {
+-        if (!getProfileResponse) {
+-          return;
+-        }
+-
+-        const {profile, isEligible} = getProfileResponse;
+-        const hasProfile = Boolean(profile);
+-        const contextString = hasProfile ? 'has-profile' :
+-            isEligible                   ? 'no-profile-and-eligible' :
+-                                           'no-profile-and-not-eligible';
+-        void VisualLogging.logFunctionCall('gdp-client-initialize', contextString);
+-      });
+-      void this.#universe.userBadges.initialize();
+-      this.#universe.userBadges.addEventListener(Badges.Events.BADGE_TRIGGERED, async ev => {
+-        loadedPanelCommonModule ??= await import('../../panels/common/common.js') as typeof PanelCommon;
+-        const badgeNotification = new loadedPanelCommonModule.BadgeNotification();
+-        const {badge, reason} = ev.data;
+-        void badgeNotification.present(badge, reason);
+-      });
+-    }
+-
+     MainImpl.timeEnd('Main._createAppUI');
+ 
+     const appProvider = UI.AppProvider.getRegisteredAppProviders()[0];
+@@ -921,8 +895,10 @@ export class MainMenuItem implements UI.
        }, {isPreviewFeature: viewExtension.isPreviewFeature(), jslogContext: id});
      }
  

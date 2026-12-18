@@ -29,6 +29,65 @@
      kEagerlyResolveCoreDllsImportsTimingOptions[] = {
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
+@@ -34,7 +34,7 @@
+         {DevToolsFreestylerExecutionMode::kNoScripts, "NO_SCRIPTS"}};
+ 
+ // Whether the DevTools styling assistant is enabled.
+-BASE_FEATURE(kDevToolsFreestyler, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsFreestyler, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string> kDevToolsFreestylerModelId{
+     &kDevToolsFreestyler, "aida_model_id", /*default_value=*/""};
+ const base::FeatureParam<double> kDevToolsFreestylerTemperature{
+@@ -60,7 +60,7 @@
+ 
+ // Whether the DevTools AI Assistance Network Agent is enabled.
+ BASE_FEATURE(kDevToolsAiAssistanceNetworkAgent,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string> kDevToolsAiAssistanceNetworkAgentModelId{
+     &kDevToolsAiAssistanceNetworkAgent, "aida_model_id",
+     /*default_value=*/""};
+@@ -75,7 +75,7 @@
+ 
+ // Whether the DevTools AI Assistance Performance Agent is enabled.
+ BASE_FEATURE(kDevToolsAiAssistancePerformanceAgent,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string>
+     kDevToolsAiAssistancePerformanceAgentModelId{
+         &kDevToolsAiAssistancePerformanceAgent, "aida_model_id",
+@@ -95,7 +95,7 @@
+         /*default_value=*/true};
+ 
+ // Whether the DevTools AI Assistance File Agent is enabled.
+-BASE_FEATURE(kDevToolsAiAssistanceFileAgent, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsAiAssistanceFileAgent, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string> kDevToolsAiAssistanceFileAgentModelId{
+     &kDevToolsAiAssistanceFileAgent, "aida_model_id",
+     /*default_value=*/""};
+@@ -110,11 +110,11 @@
+ 
+ // Whether the DevTools AI Assistance Accessibility Agent is enabled.
+ BASE_FEATURE(kDevToolsAiAssistanceAccessibilityAgent,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Whether the DevTools AI Assistance Storage Agent is enabled.
+ BASE_FEATURE(kDevToolsAiAssistanceStorageAgent,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Whether the DevTools AI Code Completion is enabled.
+ BASE_FEATURE(kDevToolsAiCodeCompletion, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -145,7 +145,7 @@
+         &devtools_freestyler_user_tier_options};
+ 
+ // Whether the DevTools AI Code Completion for Styles pane is enabled.
+-BASE_FEATURE(kDevToolsAiCodeCompletionStyles, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsAiCodeCompletionStyles, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<std::string> kDevToolsAiCodeCompletionStylesModelId{
+     &kDevToolsAiCodeCompletionStyles, "aida_model_id",
+     /*default_value=*/""};
 @@ -167,7 +167,7 @@ BASE_FEATURE(kDevToolsAnimationStylesInS
  
  // Whether the DevTools AI generated annotation labels in timeline are enabled.
@@ -38,6 +97,50 @@
  
  // Whether the DevTools AI generated annotation labels in timeline are enabled.
  BASE_FEATURE(kDevToolsNewPermissionDialog, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -176,7 +176,7 @@
+ BASE_FEATURE(kDevToolsVerticalDrawer, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ // Whether the global AI entrypoint is enabled.
+-BASE_FEATURE(kDevToolsGlobalAiButton, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsGlobalAiButton, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Whether the promotion animation is enabled.
+ const base::FeatureParam<bool> kDevToolsGlobalAiButtonPromotionEnabled{
+@@ -184,7 +184,7 @@
+     /*default_value=*/false};
+ 
+ // Whether the Google Developer Program integration is enabled.
+-BASE_FEATURE(kDevToolsGdpProfiles, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsGdpProfiles, base::FEATURE_DISABLED_BY_DEFAULT);
+ // Whether the badges for the Google Developer Program is enabled. It's used
+ // as a kill-switch to disable granting badges in case something goes wrong and
+ // we start spamming users with badge notifications.
+@@ -221,14 +221,14 @@
+     &kDevToolsConsoleInsightsTeasers, "allow_without_gpu",
+     /*default_value=*/false};
+ 
+-BASE_FEATURE(kDevToolsAiV2Architecture, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsAiV2Architecture, base::FEATURE_DISABLED_BY_DEFAULT);
+ const base::FeatureParam<DevToolsFreestylerUserTier>
+     kDevToolsAiV2ArchitectureUserTier{
+         &kDevToolsAiV2Architecture, "user_tier",
+         /*default_value=*/DevToolsFreestylerUserTier::kPublic,
+         &devtools_freestyler_user_tier_options};
+ 
+-BASE_FEATURE(kDevToolsComments, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsComments, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Whether the Protocol Monitor panel is enabled.
+ BASE_FEATURE(kDevToolsProtocolMonitor, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -236,7 +236,7 @@
+ // Whether to display the Gemini rebranding for AI Assistance.
+ BASE_FEATURE(kDevToolsGeminiRebranding, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kDevToolsAiOriginTrialsApis, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kDevToolsAiOriginTrialsApis, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kDevToolsUseGcaApi, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
 --- a/chrome/browser/digital_credentials/digital_credentials_keyed_service.cc
 +++ b/chrome/browser/digital_credentials/digital_credentials_keyed_service.cc
 @@ -17,7 +17,7 @@ namespace digital_credentials {
@@ -49,6 +152,17 @@
  }  // namespace
  
  DigitalCredentialsKeyedService::DigitalCredentialsKeyedService(
+--- a/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
++++ b/chrome/browser/metrics/chrome_browser_main_extra_parts_metrics.cc
+@@ -129,7 +129,7 @@
+ #if BUILDFLAG(IS_WIN)
+ namespace features {
+ // Controls sampling/recording of Windows.IsPinnedToTaskbar3.
+-BASE_FEATURE(kWindowsIsPinnedToTaskbar3, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kWindowsIsPinnedToTaskbar3, base::FEATURE_DISABLED_BY_DEFAULT);
+ }  // namespace features
+ #endif  // BUILDFLAG(IS_WIN)
+ 
 --- a/chrome/browser/metrics/critical_user_journeys/features.cc
 +++ b/chrome/browser/metrics/critical_user_journeys/features.cc
 @@ -8,7 +8,7 @@
@@ -96,6 +210,17 @@
  
  constexpr base::FeatureState kLoadingPredictorPrefetchDefaultFeatureState =
      kFeatureEnabledOnlyOnAndroid;
+--- a/chrome/browser/shell_integration_win.cc
++++ b/chrome/browser/shell_integration_win.cc
+@@ -857,7 +857,7 @@
+ namespace win {
+ 
+ BASE_FEATURE(kMigrateTaskbarShortcutLocation,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE_PARAM(base::TimeDelta,
+                    kTaskbarShortcutMigrationInterval,
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
 @@ -118,7 +118,7 @@ BASE_FEATURE_PARAM(int,
@@ -256,7 +381,7 @@
  const base::FeatureParam<base::TimeDelta>
      kHappinessTrackingSurveysForDesktopWhatsNewTime{
          &kHappinessTrackingSurveysForDesktopWhatsNew, "whats-new-time",
-@@ -1820,7 +1813,7 @@ const base::FeatureParam<base::TimeDelta
+@@ -1823,7 +1816,7 @@ const base::FeatureParam<base::TimeDelta
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the second version of the sentiment survey for users of Trust &
  // Safety features, using HaTS.
@@ -309,7 +434,7 @@
  
  // The maximum duration for which an AutofillAI server model response is kept in
  // the local cache. NOTE: It is advisable to choose a value that is at least as
-@@ -1094,7 +1094,7 @@ BASE_FEATURE(kAutofillServerExperimental
+@@ -1111,7 +1111,7 @@ BASE_FEATURE(kAutofillServerExperimental
  
  // Enables uploading of more data to the Autofill server to use for computing
  // signatures: go/autofill-signatures-more-data.
@@ -624,6 +749,15 @@
  
  BASE_FEATURE(kForceForegroundPriorityForAllTabs,
               base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -380,7 +374,7 @@
+ BASE_FEATURE(kUseLoadingStateToDetectBackgroundTitleOrFaviconUpdate,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE(kGlicActuationPriorityVoter, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kGlicActuationPriorityVoter, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPMWithheldFromViewVoter, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPMSidePanelLoadingVoter, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
 --- a/components/personal_context/core/personal_context_features.cc
 +++ b/components/personal_context/core/personal_context_features.cc
 @@ -8,7 +8,7 @@
@@ -827,7 +961,7 @@
  bool IsChromeRefreshTokenBindingEnabled(const PrefService* profile_prefs) {
    return base::FeatureList::IsEnabled(kEnableChromeRefreshTokenBinding);
  }
-@@ -911,7 +899,7 @@ BASE_FEATURE(kSigninLevelUpButton, base:
+@@ -919,7 +907,7 @@ BASE_FEATURE(kSigninLevelUpButton, base:
  #endif  // BUILDFLAG(IS_ANDROID)
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
@@ -907,7 +1041,7 @@
  #endif  // BUILDFLAG(IS_WIN)
  
  #if BUILDFLAG(IS_ANDROID)
-@@ -633,7 +633,7 @@ BASE_FEATURE(kPriorityOverridePendingVie
+@@ -646,7 +646,7 @@ BASE_FEATURE(kPriorityOverridePendingVie
  // Enables exposure of the core milestone 1 (M1) APIs in the renderer without an
  // origin trial token: Attribution Reporting, FLEDGE, Topics.
  BASE_FEATURE(kPrivacySandboxAdsAPIsM1Override,
@@ -1219,7 +1353,7 @@
  // Updates the default dark neutrals for the theme palette.
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -2461,13 +2461,12 @@
+@@ -2466,14 +2466,13 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -1233,8 +1367,9 @@
 -      status: "experimental",
      },
      {
-       name: "DeferLineBoxHitTestToBackground",
-@@ -7802,7 +7801,7 @@
+       // Killswitch for deferring Document::CheckCompletedInternal() when script
+       // is forbidden or during style/layout. See https://crbug.com/591409498.
+@@ -7884,7 +7883,7 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -1243,7 +1378,7 @@
        copied_from_base_feature_if: "overridden",
        // Note that `depends_on` isn't supported by origin trials.
        implied_by: [
-@@ -7811,30 +7810,25 @@
+@@ -7893,30 +7892,25 @@
          "WebMCPFormAssociatedCustomElements",
          "WebMCPWaitForToolsUntil"
        ],

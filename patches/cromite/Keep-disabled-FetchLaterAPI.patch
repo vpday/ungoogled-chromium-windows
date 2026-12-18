@@ -157,7 +157,7 @@
          traffic_annotation);
 --- a/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.cc
 +++ b/third_party/blink/renderer/platform/loader/fetch/resource_fetcher.cc
-@@ -3211,7 +3211,7 @@ void ResourceFetcher::PrepareForLeakDete
+@@ -3213,7 +3213,7 @@ void ResourceFetcher::PrepareForLeakDete
  void ResourceFetcher::StopFetchingInternal(StopFetchingTarget target) {
    // TODO(toyoshim): May want to suspend scheduler while canceling loaders so
    // that the cancellations below do not awake unnecessary scheduling.
@@ -168,7 +168,7 @@
      if (target == StopFetchingTarget::kIncludingKeepaliveLoaders ||
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3181,8 +3181,8 @@
+@@ -3197,8 +3197,8 @@
      {
        // The Blink runtime-enabled feature name for the API's IDL.
        // https://chromestatus.com/feature/4654499737632768

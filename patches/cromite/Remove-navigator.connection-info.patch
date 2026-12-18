@@ -54,7 +54,7 @@
 +    /* type */ WebConnectionType::kWebConnectionTypeWifi,
 +    /* effective_type */ std::nullopt,
 +    /* http_rtt_msec */ 50,
-+    /* max_bandwidth_mbps */ std::numeric_limits<double>::max());
++    /* max_bandwidth_mbps */ 10.0);
 +  SetNetworkQuality(
 +    /* effective_type */ WebEffectiveConnectionType::kType4G,
 +    /* http_rtt */ base::Milliseconds(50),

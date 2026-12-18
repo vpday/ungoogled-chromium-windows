@@ -1,6 +1,6 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -7399,7 +7399,7 @@
+@@ -7481,7 +7481,7 @@
      },
      {
        name: "ViewportSegments",

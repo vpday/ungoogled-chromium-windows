@@ -12,7 +12,7 @@
    quic::QuicCryptoClientConfig* crypto_config = crypto_config_owner->config();
 --- a/net/socket/ssl_client_socket_impl.cc
 +++ b/net/socket/ssl_client_socket_impl.cc
-@@ -1658,7 +1658,7 @@ bool SSLClientSocketImpl::IsRenegotiatio
+@@ -1661,7 +1661,7 @@ bool SSLClientSocketImpl::IsRenegotiatio
  }
  
  bool SSLClientSocketImpl::IsCachingEnabled() const {

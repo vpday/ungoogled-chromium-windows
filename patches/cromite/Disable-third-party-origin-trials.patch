@@ -33,27 +33,9 @@
  }
  
  const std::vector<blink::OriginTrialPublicKey>&
---- a/components/embedder_support/origin_trials/origin_trial_policy_impl.h
-+++ b/components/embedder_support/origin_trials/origin_trial_policy_impl.h
-@@ -34,6 +34,7 @@ class OriginTrialPolicyImpl : public bli
-   bool IsTokenDisabled(std::string_view token_signature) const override;
-   bool IsOriginSecure(const GURL& url) const override;
- 
-+ private:
-   bool SetPublicKeysFromASCIIString(const std::string& ascii_public_key);
-   bool SetDisabledFeatures(const std::string& disabled_feature_list);
-   bool SetDisabledTokens(const std::vector<std::string>& tokens);
-@@ -44,7 +45,6 @@ class OriginTrialPolicyImpl : public bli
-   bool GetAllowOnlyDeprecationTrials() const;
-   const std::set<std::string>* GetDisabledTokensForTesting() const override;
- 
-- private:
-   std::vector<blink::OriginTrialPublicKey> public_keys_;
-   std::set<std::string> disabled_features_;
-   std::set<std::string> disabled_tokens_;
 --- a/content/browser/renderer_host/navigation_request.cc
 +++ b/content/browser/renderer_host/navigation_request.cc
-@@ -11543,7 +11543,6 @@ void NavigationRequest::SetSourceSiteIns
+@@ -11652,7 +11652,6 @@ void NavigationRequest::SetSourceSiteIns
  void NavigationRequest::ForceEnableOriginTrials(
      const std::vector<std::string>& trials) {
    CHECK(!HasCommitted());
@@ -227,16 +209,7 @@
    Vector<OriginInfo> script_origins;
    for (const scoped_refptr<SecurityOrigin>& origin : external_origins) {
      OriginInfo origin_info = {.origin = origin,
-@@ -451,8 +452,6 @@ bool OriginTrialContext::InstallFeatures
- }
- 
- void OriginTrialContext::AddFeature(mojom::blink::OriginTrialFeature feature) {
--  enabled_features_.Put(feature);
--  InitializePendingFeatures();
- }
- 
- bool OriginTrialContext::IsFeatureEnabled(
-@@ -496,6 +495,7 @@ void OriginTrialContext::AddForceEnabled
+@@ -496,6 +497,7 @@ bool OriginTrialContext::CanEnableTrialFromName
  }
  
  bool OriginTrialContext::CanEnableTrialFromName(const StringView& trial_name) {

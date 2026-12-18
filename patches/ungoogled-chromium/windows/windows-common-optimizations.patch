@@ -76,20 +76,28 @@
    } else {
      defines += [ "_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_NONE" ]
    }
-@@ -2037,7 +2047,11 @@ config("default_warnings") {
+@@ -2037,7 +2047,10 @@ config("default_warnings") {
      if (is_win) {
        # TODO(thakis): https://crbug.com/617318
        # Currently RBE can not handle case sensitiveness for windows well.
 -      cflags += [ "-Wno-nonportable-include-path" ]
 +      cflags += [
-+        "/clang:-gcodeview-ghash",
 +        "-Wno-deprecated-attributes",
 +        "-Wno-nonportable-include-path",
 +      ]
      }
  
      if (is_fuchsia) {
-@@ -2758,10 +2772,13 @@ config("optimize_max") {
+@@ -2674,7 +2687,7 @@ config("optimize") {
+     # consistency with the other platforms.
+     cflags = [
+                "/O2",
+-               "/clang:-O2",
++               "/clang:-O3",
+              ] + common_optimize_on_cflags
+ 
+     # The `-O3` for clang turns on extra optimizations compared to the standard
+@@ -2758,10 +2771,13 @@ config("optimize_max") {
      # Favor speed over size, /O2 must be before the common flags.
      # /O2 implies /Ot, /Oi, and /GF.
      cflags = [ "/O2" ] + common_optimize_on_cflags

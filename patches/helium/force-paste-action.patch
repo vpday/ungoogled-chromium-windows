@@ -193,7 +193,7 @@
  <!-- LINT.ThenChange(//chrome/browser/renderer_context_menu/render_view_context_menu.cc:RenderViewContextMenuItem) -->
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -7324,6 +7324,12 @@ void WebContentsImpl::Replace(const std:
+@@ -7390,6 +7390,12 @@ void WebContentsImpl::Replace(const std:
    input_handler->Replace(word);
  }
  

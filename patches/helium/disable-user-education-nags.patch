@@ -61,3 +61,16 @@
    auto pair = tutorial_registry_.find(id);
    if (pair == tutorial_registry_.end()) {
      return nullptr;
+--- a/chrome/browser/ui/views/user_education/browser_user_education_service.cc
++++ b/chrome/browser/ui/views/user_education/browser_user_education_service.cc
+@@ -2995,7 +2995,9 @@ std::unique_ptr<user_education::FeatureP
+ CreateUserEducationResources(UserEducationService& user_education_service) {
+   Profile* const profile = &user_education_service.profile();
+-  CHECK(UserEducationServiceFactory::ProfileAllowsUserEducation(profile));
++  if (!UserEducationServiceFactory::ProfileAllowsUserEducation(profile)) {
++    return nullptr;
++  }
+ 
+   // Consider registering factories, etc.
+   MaybeRegisterChromeFeaturePromos(
+       user_education_service.feature_promo_registry(), profile);

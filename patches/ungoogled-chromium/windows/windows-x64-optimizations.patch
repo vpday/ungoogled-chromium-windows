@@ -1,12 +1,13 @@
 --- a/build/config/win/BUILD.gn
 +++ b/build/config/win/BUILD.gn
-@@ -121,9 +121,30 @@ config("compiler") {
+@@ -121,9 +121,33 @@ config("compiler") {
      # Chrome currently requires SSE3. Clang supports targeting any Intel
      # microarchitecture. MSVC only supports a subset of architectures, and the
      # next step after SSE2 will be AVX.
 -    if (current_cpu == "x86" || current_cpu == "x64") {
--      cflags += [ "-msse3" ]
--    }
++    if (current_cpu == "x86") {
+       cflags += [ "-msse3" ]
+     }
 +    if (current_cpu == "x64") {
 +      cflags += [
 +        "-msse3",

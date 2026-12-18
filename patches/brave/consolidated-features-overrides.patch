@@ -95,7 +95,7 @@
  
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -1670,7 +1670,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentim
+@@ -1673,7 +1673,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentim
  // Safe Browsing Reporting to perform a k-anonymous query to see if Google knows
  // about an SCT seen in the wild. If it hasn't been seen, then it is considered
  // a security incident and uploaded to Google.

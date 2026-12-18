@@ -88,8 +88,9 @@
  
  void TabIcon::OnDiscardRingTreatmentEnabledChanged() {
    discard_ring_treatment_enabled_ =
-@@ -213,13 +212,8 @@ void TabIcon::OnDiscardRingTreatmentEnab
+@@ -213,13 +212,9 @@ void TabIcon::OnDiscardRingTreatmentEnab
      was_discard_indicator_shown_ = show_discard_indicator;
++    discard_animation_finished_notified_ = false;
  
      // Directly set animations to their end states and do not animate.
 -    if (show_discard_indicator) {
@@ -104,7 +105,7 @@
      SchedulePaint();
    }
  }
-@@ -243,8 +237,9 @@ void TabIcon::OnPaint(gfx::Canvas* canva
+@@ -243,8 +238,9 @@ void TabIcon::OnPaint(gfx::Canvas* canva
    if (!GetShowingLoadingAnimation() && GetShowingAttentionIndicator() &&
        !should_display_crashed_favicon_) {
      PaintAttentionIndicatorAndIcon(canvas, GetIconToPaint(), icon_bounds);
@@ -116,7 +117,7 @@
    } else {
      MaybePaintFavicon(canvas, GetIconToPaint(), icon_bounds);
    }
-@@ -311,30 +306,46 @@ void TabIcon::PaintAttentionIndicatorAnd
+@@ -311,30 +307,47 @@ void TabIcon::PaintAttentionIndicatorAnd
    canvas->DrawCircle(circle_center, kAttentionIndicatorRadius, indicator_flags);
  }
  
@@ -180,14 +181,15 @@
 +                       bounds.y(), bounds.width(), bounds.height(),
 +                       /*filter=*/true, flags);
 +
-+  if (discard_fraction == 1.0) {
++  if (discard_fraction == 1.0 && !discard_animation_finished_notified_) {
++    discard_animation_finished_notified_ = true;
 +    views::ElementTrackerViews::GetInstance()->NotifyCustomEvent(
 +        kDiscardAnimationFinishes, this);
 +  }
  }
  
  void TabIcon::PaintLoadingAnimation(gfx::Canvas* canvas, gfx::Rect bounds) {
-@@ -390,8 +401,7 @@ void TabIcon::MaybePaintFavicon(gfx::Can
+@@ -390,8 +403,7 @@ void TabIcon::MaybePaintFavicon(gfx::Can
  
    std::unique_ptr<gfx::ScopedCanvas> scoped_canvas;
  
@@ -197,7 +199,7 @@
      scoped_canvas = std::make_unique<gfx::ScopedCanvas>(canvas);
      // The favicon is initially inset with the width of the loading-animation
      // stroke + an additional dp to create some visual separation.
-@@ -436,14 +446,6 @@ void TabIcon::MaybePaintFavicon(gfx::Can
+@@ -436,14 +448,6 @@ void TabIcon::MaybePaintFavicon(gfx::Can
    canvas->DrawImageInt(icon, 0, 0, bounds.width(), bounds.height(), bounds.x(),
                         bounds.y(), bounds.width(), bounds.height(),
                         /*filter=*/true);
@@ -212,10 +214,11 @@
  }
  
  bool TabIcon::GetNonDefaultFavicon() const {
-@@ -470,31 +472,12 @@ void TabIcon::SetDiscarded(bool discarde
+@@ -470,31 +474,13 @@ void TabIcon::SetDiscarded(bool discarde
        is_discarded_ && discard_ring_treatment_enabled_;
    if (was_discard_indicator_shown_ != show_discard_indicator) {
      was_discard_indicator_shown_ = show_discard_indicator;
++    discard_animation_finished_notified_ = false;
 -    favicon_size_animation_.SetSlideDuration(
 +    tab_discard_animation_.SetSlideDuration(
          gfx::Animation::RichAnimationDuration(base::Milliseconds(250)));
@@ -249,7 +252,7 @@
  }
 --- a/chrome/browser/ui/views/tabs/tab/tab_icon.h
 +++ b/chrome/browser/ui/views/tabs/tab/tab_icon.h
-@@ -117,10 +117,11 @@ class TabIcon : public views::View, publ
+@@ -117,10 +117,11 @@
                                        const gfx::ImageSkia& icon,
                                        const gfx::Rect& bounds);
  
@@ -265,7 +268,7 @@
  
    // Paint either the indeterimate throbber or progress indicator according to
    // current tab state.
-@@ -196,7 +197,7 @@ class TabIcon : public views::View, publ
+@@ -196,7 +197,7 @@
  
    // Animation used when a tab is discarded so the favicon will partially
    // fade out
@@ -274,3 +277,23 @@
  
    // The discard indicator will be shown only if the tab is discarded and the
    // discard ring treatment pref is enabled. Keep track of both of the component
+@@ -206,6 +207,7 @@
+   bool is_discarded_ = false;
+   bool discard_ring_treatment_enabled_ = true;
+   bool was_discard_indicator_shown_ = false;
++  bool discard_animation_finished_notified_ = false;
+ 
+   // Crash animation (in place of favicon). Lazily created since most of the
+   // time it will be unneeded.
+--- a/chrome/browser/ui/tabs/tab_utils.cc
++++ b/chrome/browser/ui/tabs/tab_utils.cc
+@@ -55,6 +55,9 @@ bool AreAllSitesMuted(const std::vector<
+ }
+ 
+ bool IsRestoredTabPendingLoad(content::WebContents* contents) {
++  if (!contents) {
++    return false;
++  }
+   content::NavigationController& controller = contents->GetController();
+   const content::NavigationEntry* entry = controller.GetLastCommittedEntry();
+   return controller.NeedsReload() && entry && entry->IsRestored();

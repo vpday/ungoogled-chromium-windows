@@ -11,7 +11,7 @@
    // Override the default FocusableBorder from Textfield, since the
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -3132,7 +3132,7 @@ int WebContentsImpl::GetVirtualKeyboardR
+@@ -3157,7 +3157,7 @@ int WebContentsImpl::GetVirtualKeyboardR
  bool WebContentsImpl::ShouldDoLearning() {
    // Use the off-the-record state of the user that this WebContents is shown
    // for, which can differ from that of its BrowserContext.

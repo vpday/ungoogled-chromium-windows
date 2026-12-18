@@ -125,7 +125,6 @@ brave/chrome-common-profiler-thread_profiler_configuration.cc.patch
 brave/components-autofill-core-browser-studies-autofill_experiments.cc.patch
 brave/components-heap_profiling-in_process-heap_profiler_parameters.cc.patch
 brave/components-history_clusters-core-features.cc.patch
-brave/components-history_clusters-core-on_device_clustering_features.cc.patch
 brave/components-omnibox-browser-omnibox_popup_selection.cc.patch
 brave/components-one_time_tokens-core-common-one_time_token_features.cc.patch
 brave/components-optimization_guide-core-delivery-prediction_model_component_configs.cc.patch
@@ -200,3 +199,4 @@ ungoogled-chromium/windows/windows-disable-processor-metrics.patch
 ungoogled-chromium/windows/windows-disable-storage-durability-metrics.patch
 ungoogled-chromium/windows/windows-disable-ukm-recording.patch
 ungoogled-chromium/windows/windows-purge-legacy-ukm-database.patch
+ungoogled-chromium/windows/windows-disable-additional-web-apis.patch
