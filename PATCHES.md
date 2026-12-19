@@ -37,7 +37,7 @@
 - `windows-disable-storage-durability-metrics.patch`: Disables the Windows storage durability metrics probe on startup.
 - `windows-disable-ukm-recording.patch`: Prevents URL-keyed metrics (UKM) recording from being enabled and stops persisting or retaining UKM client, session, and unsent log state in Local State.
 - `windows-purge-legacy-ukm-database.patch`: Deletes any leftover on-disk `segmentation_platform/ukm_db` database files in the background when the segmentation UKM engine is disabled.
-- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AISummarizationAPI`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), disables the translation/language-detection base features and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled), and removes `EmailVerificationProtocol` Origin Trial metadata.
+- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AISummarizationAPI`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables the translation/language-detection base features and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
 
 ## 2. Curated Brave Patches (`patches/brave/`)
 
