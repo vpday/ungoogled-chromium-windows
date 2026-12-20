@@ -587,7 +587,7 @@
            icon_view, kAutofillSavePaymentsPageActionElementId, profile,
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -2299,14 +2299,8 @@ void BrowserCommandController::UpdateCom
+@@ -2307,14 +2307,8 @@ void BrowserCommandController::UpdateCom
    UpdateCommandAndActionEnabled(IDC_QRCODE_GENERATOR, kActionQrCodeGenerator,
                                  CanGenerateQrCode(browser_));
  

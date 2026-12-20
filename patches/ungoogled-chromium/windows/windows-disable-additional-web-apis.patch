@@ -27,7 +27,7 @@
          "Mac": "stable",
          "Linux": "stable",
          "ChromeOS": "stable",
-@@ -2534,7 +2534,7 @@
+@@ -2545,7 +2545,7 @@
      },
      {
        name: "DevicePosture",
@@ -36,7 +36,7 @@
      },
      {
        // crbug.com/520262209: This feature makes the <dialog> element close
-@@ -3078,7 +3078,7 @@
+@@ -3094,7 +3094,7 @@
      {
        name: "FedCm",
        public: true,
@@ -45,7 +45,7 @@
        base_feature: "none",
      },
      {
-@@ -3193,7 +3193,7 @@
+@@ -3209,7 +3209,7 @@
        // The Blink runtime-enabled feature name for the API's IDL.
        // https://chromestatus.com/feature/4654499737632768
        name: "FetchLaterAPI",   // disabled
@@ -54,7 +54,7 @@
      },
      {
        // The retry ability for Fetch keepalive requests.
-@@ -4155,14 +4155,14 @@
+@@ -4186,14 +4186,14 @@
      {
        name: "LanguageDetectionAPI",
        status: {
@@ -71,7 +71,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -6220,7 +6220,7 @@
+@@ -6311,7 +6311,7 @@
      },
      {
        name: "Serial",
@@ -80,7 +80,7 @@
        base_feature: "WebSerialAPI",
      },
      {
-@@ -6979,8 +6979,9 @@
+@@ -7070,8 +7070,9 @@
        name: "TextFragmentIdentifiers",
        origin_trial_feature_name: "TextFragmentIdentifiers",
        public: true,
@@ -91,7 +91,7 @@
      },
      {
        name: "TextFragmentTapOpensContextMenu",
-@@ -7139,13 +7140,13 @@
+@@ -7230,13 +7231,13 @@
      {
        name: "TranslationAPI",
        status: {
@@ -107,7 +107,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7761,7 +7762,7 @@
+@@ -7852,7 +7853,7 @@
      },
      {
        name: "WebHID",
@@ -116,7 +116,7 @@
      },
      {
        // It is only enabled in extension environment for now.
-@@ -8002,7 +8003,7 @@
+@@ -8093,7 +8094,7 @@
      {
        name: "WebUSB",
        public: true,
@@ -125,7 +125,7 @@
        base_feature: "none",
      },
      {
-@@ -8050,7 +8051,7 @@
+@@ -8141,7 +8142,7 @@
      {
        name: "WebXR",
        public: true,
