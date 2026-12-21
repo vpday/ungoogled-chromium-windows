@@ -48,9 +48,9 @@
 @@ -3209,7 +3209,7 @@
        // The Blink runtime-enabled feature name for the API's IDL.
        // https://chromestatus.com/feature/4654499737632768
-       name: "FetchLaterAPI",   // disabled
--      status: "stable",  // by default (note: idl must be active)
-+      status: "experimental",  // by default (note: idl must be active)
+       name: "FetchLaterAPI",
+-      status: "stable",
++      status: "experimental",
      },
      {
        // The retry ability for Fetch keepalive requests.
@@ -71,7 +71,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -6311,7 +6311,7 @@
+@@ -6310,7 +6310,7 @@
      },
      {
        name: "Serial",
@@ -80,7 +80,7 @@
        base_feature: "WebSerialAPI",
      },
      {
-@@ -7070,8 +7070,9 @@
+@@ -7069,8 +7069,9 @@
        name: "TextFragmentIdentifiers",
        origin_trial_feature_name: "TextFragmentIdentifiers",
        public: true,
@@ -91,7 +91,7 @@
      },
      {
        name: "TextFragmentTapOpensContextMenu",
-@@ -7230,13 +7231,13 @@
+@@ -7229,13 +7230,13 @@
      {
        name: "TranslationAPI",
        status: {
@@ -107,7 +107,7 @@
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7852,7 +7853,7 @@
+@@ -7851,7 +7852,7 @@
      },
      {
        name: "WebHID",
@@ -116,7 +116,7 @@
      },
      {
        // It is only enabled in extension environment for now.
-@@ -8093,7 +8094,7 @@
+@@ -8092,7 +8093,7 @@
      {
        name: "WebUSB",
        public: true,
@@ -125,7 +125,7 @@
        base_feature: "none",
      },
      {
-@@ -8141,7 +8142,7 @@
+@@ -8140,7 +8141,7 @@
      {
        name: "WebXR",
        public: true,

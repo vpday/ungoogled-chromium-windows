@@ -1,16 +1,6 @@
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
-@@ -146,7 +146,8 @@
- }
- 
- const std::string& GetWindowsPlatformVersion() {
--  return GetUniversalApiContractVersion();
-+  static const base::NoDestructor<std::string> kNormalizedVersion("10.0.0");
-+  return *kNormalizedVersion;
- }
- #endif  // BUILDFLAG(IS_WIN)
- 
-@@ -199,7 +200,7 @@
+@@ -204,7 +204,7 @@
  const blink::UserAgentBrandList GetUserAgentBrandFullVersionListInternal(
      std::optional<blink::UserAgentBrandVersion> additional_brand_version) {
    return GetUserAgentBrandList(version_info::GetMajorVersionNumber(),
@@ -19,7 +9,7 @@
                                 blink::UserAgentBrandVersionType::kFullVersion,
                                 additional_brand_version);
  }
-@@ -660,7 +661,7 @@
+@@ -665,7 +665,7 @@
    // High entropy client hints.
    metadata.brand_full_version_list =
        GetUserAgentBrandFullVersionListInternal(std::nullopt);
