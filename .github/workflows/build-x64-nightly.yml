@@ -34,32 +34,57 @@ jobs:
       - name: Clear previous nightly assets
         uses: actions/github-script@v9
         with:
+          retries: 3
           script: |
             const tag = 'nightly';
-            let release;
-            try {
-              const { data } = await github.rest.repos.getReleaseByTag({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                tag,
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            const listAssets = (releaseId) =>
+              github.paginate(github.rest.repos.listReleaseAssets, {
+                owner,
+                repo,
+                release_id: releaseId,
+                per_page: 100,
               });
-              release = data;
-            } catch (error) {
-              if (error.status === 404) {
-                core.info(`No existing release for tag ${tag}; skipping asset cleanup.`);
-                return;
+
+            const releases = (await github.paginate(github.rest.repos.listReleases, {
+              owner,
+              repo,
+              per_page: 100,
+            })).filter((release) => release.tag_name === tag);
+
+            const collectRemainingAssets = async () => {
+              const remaining = [];
+              for (const release of releases) {
+                remaining.push(...(await listAssets(release.id)));
               }
-              throw error;
+              return remaining;
+            };
+
+            for (const release of releases) {
+              const assets = await listAssets(release.id);
+              for (const asset of assets) {
+                core.info(`Deleting stale asset ${asset.name} (${asset.id}) from release ${release.id} (${tag})`);
+                await github.rest.repos.deleteReleaseAsset({
+                  owner,
+                  repo,
+                  asset_id: asset.id,
+                });
+              }
             }
 
-            for (const asset of release.assets) {
-              core.info(`Deleting stale asset ${asset.name} (${asset.id}) from ${tag} release`);
-              await github.rest.repos.deleteReleaseAsset({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                asset_id: asset.id,
-              });
+            let remaining = await collectRemainingAssets();
+            if (remaining.length > 0) {
+              // Allow brief GitHub API read-after-write propagation before failing.
+              await new Promise((resolve) => setTimeout(resolve, 1000));
+              remaining = await collectRemainingAssets();
             }
+            if (remaining.length > 0) {
+              const detail = remaining.map((asset) => `${asset.name}#${asset.id}`).join(', ');
+              throw new Error(`Failed to clear ${tag} release assets: ${remaining.length} remaining (${detail})`);
+            }
+            core.info(`Verified ${tag} release cleanup: 0 remaining assets across ${releases.length} release(s)`);
 
       - name: Publish nightly release
         uses: softprops/action-gh-release@v3
