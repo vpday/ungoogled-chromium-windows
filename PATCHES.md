@@ -8,7 +8,6 @@
 - `windows-multiple-search-engines-context-menu.patch`: Adds multi-engine search options to the right-click menu when selecting text. Enable via `chrome://flags#enable-multiple-search-engines-context-menu` or `--enable-multiple-search-engines-context-menu`.
 - `windows-disable-digital-credentials.patch`: Blocks websites from silently invoking Digital Identity Credentials API requests.
 - `windows-disable-jumplist-history.patch`: Prevents writing frequently visited sites and recently closed tabs to the Windows taskbar JumpList to avoid unencrypted OS-level browsing history leaks.
-- `windows-normalize-user-agent-platform-version.patch`: Masks the Windows OS build version to a static `10.0.0` and truncates HTTP Client Hints `full_version` / `brand_full_version_list` to `<major>.0.0.0` to prevent exact operating system version probing.
 - `windows-disable-antivirus-metrics-provider.patch`: Removes startup WMI/TPM/memory/PDH Windows metrics provider registrations and eliminates unnecessary background utility processes.
 - `windows-disable-default-browser-startup-metrics.patch`: Removes the Windows startup beacon reads and UserChoice registry timestamp collection used by default-browser transition metrics.
 - `windows-disable-pepc-elements.patch`: Disables in-page declarative permission and app installation elements to prevent clickjacking and deceptive permission prompts.
@@ -37,7 +36,8 @@
 - `windows-disable-storage-durability-metrics.patch`: Disables the Windows storage durability metrics probe on startup.
 - `windows-disable-ukm-recording.patch`: Prevents URL-keyed metrics (UKM) recording from being enabled and stops persisting or retaining UKM client, session, and unsent log state in Local State.
 - `windows-purge-legacy-ukm-database.patch`: Deletes any leftover on-disk `segmentation_platform/ukm_db` database files in the background when the segmentation UKM engine is disabled.
-- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AISummarizationAPI`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables the translation/language-detection base features and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
+- `windows-disable-third-party-origin-trials.patch`: Rejects third-party (`is_third_party`) Origin Trial tokens in `TrialTokenValidator` and blocks experimental/fingerprinting/AI Origin Trials in `OriginTrialContext::CanEnableTrialFromName()` while preserving safe first-party Origin Trials.
+- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AISummarizationAPI`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables `AIEmbeddingsAPI`, translation/language-detection base features, and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
 
 ## 2. Curated Brave Patches (`patches/brave/`)
 
@@ -163,8 +163,6 @@
 - `Reduce-input-capability-fingerprinting-through-normalization.patch`: Normalizes reported mouse, pen, and touch capabilities to reduce device diversity.
 - `Prevent-mouse-wheel-fingerprinting-on-Windows.patch`: Normalizes Windows mouse wheel tick delta to `+1` / `-1` to eliminate high-entropy hardware scroll wheel fingerprinting.
 - `PublicKeyCredential-fingerprinting-mitigations.patch`: Masks Windows Hello biometric availability and checks permissions before background BLE device discovery.
-- `Disable-UA-full-version.patch`: Reduces client hints `uaFullVersion` and brand version list to major version only (`X.0.0.0`).
-- `Remove-navigator.connection-info.patch`: Overrides `navigator.connection` network type, RTT, and bandwidth with static default values to block network status fingerprinting.
 - `Disable-support-for-pointer-device-id.patch`: Disables stylus pen device ID reporting.
 - `Keyboard-protection-flag.patch`: Adds a flag to block websites from querying physical keyboard layout mappings.
 - `Set-caret-blink-interval-to-default.patch`: Uses a fixed caret blink interval to prevent cursor timing fingerprinting.
@@ -186,8 +184,6 @@
 - `Remove-window-name-on-cross-origin-navigation.patch`: Clears `window.name` on cross-origin navigations to break cross-site tracking via window properties.
 - `Clear-CORS-Preflight-Cache-on-clearing-data.patch`: Clears the CORS preflight cache whenever browsing data is deleted.
 - `Disable-Service-and-Shared-workers-on-3P-iframe.patch`: Blocks Service Workers and Shared Workers inside third-party iframes.
-- `Disable-Sticky-User-Activation-Across-Same-Origin-Navigation.patch`: Resets user gesture activation state when navigating between same-origin pages.
-- `Disable-third-party-origin-trials.patch`: Completely disables third-party origin trials by invalidating the public key and forcing supported status to `false`.
 - `Disable-text-fragments-by-default.patch`: Disables Scroll-to-Text Fragments (`#:~:text=`) by default to prevent cross-origin sensitive text side-channel probing.
 
 ### 4.3 Network & Protocol Hardening

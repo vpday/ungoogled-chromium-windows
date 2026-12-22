@@ -1,0 +1,43 @@
+--- a/third_party/blink/common/origin_trials/trial_token_validator.cc
++++ b/third_party/blink/common/origin_trials/trial_token_validator.cc
+@@ -183,9 +183,7 @@ TrialTokenResult TrialTokenValidator::ValidateTokenAndTrialWithOriginInfo(
+     return token_result;
+   }
+ 
+-  if (parsed_token.is_third_party() &&
+-      !origin_trials::IsTrialEnabledForThirdPartyOrigins(
+-          parsed_token.feature_name())) {
++  if (parsed_token.is_third_party()) {
+     DVLOG(1) << "ValidateTokenAndTrial: feature disabled for third party trial";
+     token_result.SetStatus(OriginTrialTokenStatus::kFeatureDisabled);
+     return token_result;
+--- a/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc
++++ b/third_party/blink/renderer/core/origin_trials/origin_trial_context.cc
+@@ -543,6 +543,27 @@ bool OriginTrialContext::CanEnableTrialFromName(const StringView& trial_name) {
+   if (trial_name == "RTCDiagnosticLogging") {
+     return base::FeatureList::IsEnabled(blink::features::kRTCDiagnosticLogging);
+   }
++
++  static constexpr const char* kBlockedOriginTrials[] = {
++      "AIPromptAPIParams",
++      "EmailVerificationProtocol",
++      "AutofillEvent",
++      "JSSelfProfilingMarkers",
++      "ExtendedTextMetrics",
++      "DeclarativePerformanceObserver",
++      "SpeculationMeasurement",
++      "PrefetchAndPrerenderActivationBeacon",
++      "PrerenderUntilScript",
++      "GamepadRawInputChangeEvent",
++      "IncomingCallNotifications",
++      "UAImageReplacementAPI",
++      "NotificationTriggers",
++  };
++  for (const char* blocked_trial : kBlockedOriginTrials) {
++    if (trial_name == blocked_trial) {
++      return false;
++    }
++  }
+   return true;
+ }
+ 

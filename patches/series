@@ -144,19 +144,14 @@ cromite/Override-the-MV2-deprecation.patch
 cromite/WIN-Disable-search-for-image.patch
 cromite/Disable-idle-detection.patch
 cromite/Disable-css-preferred-text-scale.patch
-cromite/Disable-Sticky-User-Activation-Across-Same-Origin-Navigation.patch
 cromite/Enable-Global-Privacy-Control.patch
 cromite/Disable-prefers-reduced-transparency-media-query.patch
 cromite/Keyboard-protection-flag.patch
 cromite/WIN-Add-some-prefs-to-secure-preferences.patch
 cromite/Disable-requests-for-single-word-Omnibar-searches.patch
 cromite/Remove-auth-header-upon-cross-origin-redirect.patch
-cromite/Disable-third-party-origin-trials.patch
 cromite/Enable-Do-Not-Track-by-default.patch
-cromite/Disable-UA-full-version.patch
-cromite/Remove-navigator.connection-info.patch
 ungoogled-chromium/windows/windows-disable-jumplist-history.patch
-ungoogled-chromium/windows/windows-normalize-user-agent-platform-version.patch
 ungoogled-chromium/windows/windows-disable-antivirus-metrics-provider.patch
 ungoogled-chromium/windows/windows-disable-default-browser-startup-metrics.patch
 ungoogled-chromium/windows/windows-disable-pepc-elements.patch
@@ -183,4 +178,5 @@ ungoogled-chromium/windows/windows-disable-processor-metrics.patch
 ungoogled-chromium/windows/windows-disable-storage-durability-metrics.patch
 ungoogled-chromium/windows/windows-disable-ukm-recording.patch
 ungoogled-chromium/windows/windows-purge-legacy-ukm-database.patch
+ungoogled-chromium/windows/windows-disable-third-party-origin-trials.patch
 ungoogled-chromium/windows/windows-disable-additional-web-apis.patch
