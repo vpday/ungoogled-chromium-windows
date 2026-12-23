@@ -4,7 +4,7 @@
 
 - `windows-common-optimizations.patch`: Enables Clang -O3 (in both `optimize` and `optimize_max`) and ThinLTO optimization, fast floating-point contractions, and removes release-build assertion overhead to improve rendering and execution speed across all architectures.
 - `windows-x64-optimizations.patch`: Enables AVX2 and FMA hardware acceleration on x64 builds while avoiding microarchitectural slow-instruction bottlenecks for smooth high-load performance.
-- `windows-additional-feature-overrides.patch`: Disables desktop AI assistants (Glic), on-device AI, speculative preloading, telemetry, Windows taskbar pinning/shortcut migration background tasks, the segmentation UKM engine/SQL metrics store, and remaining DevTools AI/GDP feature flags while tuning background tab freezing, closing tab responsiveness, and redundant Windows window frame/activation updates.
+- `windows-additional-feature-overrides.patch`: Disables desktop AI assistants (Glic) and their profile manager bootstrap, on-device AI/contextual cueing, speculative preloading/search prefetch/preconnect, telemetry, Windows taskbar pinning/shortcut migration background tasks, the segmentation UKM engine/SQL metrics store, and remaining DevTools AI/GDP feature flags, disables on-device head/URL-scoring omnibox providers and platform-agnostic X-Geo headers, disables Secure Payment Confirmation, service-worker payment apps, and JIT payment app flows, and tunes background tab freezing, closing tab responsiveness, and redundant Windows window frame/activation updates.
 - `windows-multiple-search-engines-context-menu.patch`: Adds multi-engine search options to the right-click menu when selecting text. Enable via `chrome://flags#enable-multiple-search-engines-context-menu` or `--enable-multiple-search-engines-context-menu`.
 - `windows-disable-digital-credentials.patch`: Blocks websites from silently invoking Digital Identity Credentials API requests.
 - `windows-disable-jumplist-history.patch`: Prevents writing frequently visited sites and recently closed tabs to the Windows taskbar JumpList to avoid unencrypted OS-level browsing history leaks.
@@ -37,7 +37,9 @@
 - `windows-disable-ukm-recording.patch`: Prevents URL-keyed metrics (UKM) recording from being enabled and stops persisting or retaining UKM client, session, and unsent log state in Local State.
 - `windows-purge-legacy-ukm-database.patch`: Deletes any leftover on-disk `segmentation_platform/ukm_db` database files in the background when the segmentation UKM engine is disabled.
 - `windows-disable-third-party-origin-trials.patch`: Rejects third-party (`is_third_party`) Origin Trial tokens in `TrialTokenValidator` and blocks experimental/fingerprinting/AI Origin Trials in `OriginTrialContext::CanEnableTrialFromName()` while preserving safe first-party Origin Trials.
-- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AISummarizationAPI`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables `AIEmbeddingsAPI`, translation/language-detection base features, and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
+- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AIPromptAPIStructuredOutput`, `AISummarizationAPI`, `InstallOnDeviceSpeechRecognition`, `OnDeviceWebSpeechAvailable`, `PrivateStateTokens`, `ScriptedSpeechRecognition`, `UnprefixedSpeechRecognition`, `WebSpeechTimestamps`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables `AIEmbeddingsAPI`, translation/language-detection base features, and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
+- `windows-template-url-prefix-lookup.patch`: Optimizes Omnibox keyword prefix lookup by replacing `equal_range` over the full keyword map with `lower_bound` plus a prefix iteration.
+- `windows-use-bundled-hyphenation-data.patch`: Loads hyphenation dictionaries from the bundled `hyphen-data` directory beside `chrome.dll` on Windows (`DIR_MODULE`, falling back to `DIR_EXE`) and skips registering the hyphenation component updater on Windows so offline dictionaries work without Google component updates.
 
 ## 2. Curated Brave Patches (`patches/brave/`)
 
@@ -120,7 +122,11 @@
 - `disable-history-clusters.patch`: Disables History Clusters (Journeys) grouping and background analysis.
 - `split-clienthello.patch`: Randomly splits TLS ClientHello packets to resist TLS fingerprinting and SNI-based blocking.
 - `spoof-chrome-ua-brand.patch`: Forces the `"Google Chrome"` brand token in User-Agent Client Hints brand lists across non-branded builds (AUD-26).
-- `reduce-accept-language-headers.patch`: Trims `Accept-Language` headers to reduce language-based fingerprinting.
+- `unbreak-chromium-link.patch`: Splits the `kChromiumProjectURL` string literal so domain substitution leaves the About dialog Chromium link intact at runtime.
+- `remove-results-help-link.patch`: Removes the "Google Chrome help" link shown when settings search returns no results.
+- `fix-page-names.patch`: Replaces Chromium/Google-branded history menu and people page titles with the generic localized "History" and "Profiles" strings.
+- `fix-text-on-cookies-page.patch`: Uses a dedicated localized message with an `example.com` sample domain for the third-party cookies exception description so domain substitution leaves the text readable.
+- `remove-safety-hub-entry-points.patch`: Removes the remaining Safety Hub entry-point views from the Privacy page HTML and the Safety Hub button and heading from the site settings page HTML.
 - `clean-omnibox-suggestions.patch`: Removes password, card, address, sync, safety-check, translate, tips, Google Workspace, account, and privacy Omnibox pedal suggestions.
 - `ridiculous-google-compat-exceptions.patch`: Preserves hardcoded Google/YouTube/Gstatic domain strings for DBSC and legacy WebAuthn AppID compatibility exceptions against domain substitution (AUD-26).
 - `degoogle-context-menu.patch`: Strips Google, AI, Live Caption, Translate, and Reading Mode items from context menus, and removes Autofill, Reading List, Spellcheck service toggle, Media Router, Send Tab to Self, QR generator, and simplified page menu items.
@@ -128,6 +134,7 @@
 - `omnibox-default-search-icon.patch`: Replaces dynamically fetched search engine icons with a static privacy search icon.
 - `break-favicons.patch`: Strips remote search engine favicon URLs to prevent background network pings on startup.
 - `remove-unused-ai-resources.patch`: Prunes unused side-panel AI and feature assets from packaged resource bundles to reduce install size.
+- `remove-unused-ntp-resources.patch`: Disables the NTP Microsoft Authentication module and prunes MSAL icon/script resources and the eager composebox bundle registration from the new tab page.
 - `remove-experimental-webui.patch`: Disables experimental WebUI popups and prunes unused WebUI resource bundles.
 
 ### 3.4 Ergonomics & Web Content Control
@@ -154,6 +161,9 @@
 - `disable-side-panel-flyover.patch`: Uses continuous frame resizing for side-panel animations to eliminate jerky layout reflows on Windows.
 - `simplify-side-panel-position.patch`: Disables experimental ContextualTasks panels and simplifies side-panel alignment to a straightforward left/right radio setting.
 - `fix-tab-sync-unreached-error.patch`: Removes redundant tab selection sync checks when closing tabs in saved tab groups, preventing potential main process crashes.
+- `enable-screenshots.patch`: Enables the desktop sharing-hub screenshot feature by default while keeping the upstream `chrome_screenshot` file naming.
+- `bundle-elevation-service.patch`: Makes the Windows mini-installer depend on and package `elevation_service.exe` for system-level installs.
+- `bundle-hyphenation-data.patch`: Adds the built `hyphen-data/*` dictionary directory to the Windows mini-installer archive and file manifest for offline dictionary distribution.
 
 ## 4. Curated Cromite Patches (`patches/cromite/`)
 

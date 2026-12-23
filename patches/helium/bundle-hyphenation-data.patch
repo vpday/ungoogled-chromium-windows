@@ -1,0 +1,26 @@
+--- a/chrome/installer/mini_installer/chrome.release
++++ b/chrome/installer/mini_installer/chrome.release
+@@ -59,6 +59,10 @@
+ #
+ MEIPreload\manifest.json: %(VersionDir)s\MEIPreload\
+ MEIPreload\preloaded_data.pb: %(VersionDir)s\MEIPreload\
++#
++# Hyphenation dictionaries
++#
++hyphen-data\*.*: %(VersionDir)s\hyphen-data\
+
+ #
+ # IWA Key Distribution
+--- a/chrome/tools/build/win/FILES.cfg
++++ b/chrome/tools/build/win/FILES.cfg
+@@ -931,6 +931,10 @@
+     'buildtype': ['official'],
+     'archive': 'hyphens-data.zip',
+   },
++  {
++    'filename': 'hyphen-data/*',
++    'buildtype': ['official'],
++  },
+   # Tracing service files:
+   {
+     'filename': 'elevated_tracing_service.exe',

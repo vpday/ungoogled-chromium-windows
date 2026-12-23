@@ -1,0 +1,67 @@
+--- a/components/search_engines/template_url_service.cc
++++ b/components/search_engines/template_url_service.cc
+@@ -409,30 +409,6 @@
+
+ }  // namespace
+
+-// TemplateURLService::LessWithPrefix -----------------------------------------
+-
+-class TemplateURLService::LessWithPrefix {
+- public:
+-  // We want to find the set of keywords that begin with a prefix.  The STL
+-  // algorithms will return the set of elements that are "equal to" the
+-  // prefix, where "equal(x, y)" means "!(cmp(x, y) || cmp(y, x))".  When
+-  // cmp() is the typical std::less<>, this results in lexicographic equality;
+-  // we need to extend this to mark a prefix as "not less than" a keyword it
+-  // begins, which will cause the desired elements to be considered "equal to"
+-  // the prefix.  Note: this is still a strict weak ordering, as required by
+-  // equal_range() (though I will not prove that here).
+-  //
+-  // Unfortunately the calling convention is not "prefix and element" but
+-  // rather "two elements", so we pass the prefix as a fake "element" which has
+-  // a NULL KeywordDataElement pointer.
+-  bool operator()(const KeywordToTURL::value_type& elem1,
+-                  const KeywordToTURL::value_type& elem2) const {
+-    return (elem1.second == nullptr)
+-               ? (elem2.first.compare(0, elem1.first.length(), elem1.first) > 0)
+-               : (elem1.first < elem2.first);
+-  }
+-};
+-
+ // TemplateURLService::Scoper -------------------------------------------------
+
+ class TemplateURLService::Scoper {
+@@ -756,15 +732,11 @@ void TemplateURLService::AddMatchingKeywords(
+     return;
+   }
+
+-  // Find matching keyword range.  Searches the element map for keywords
+-  // beginning with |prefix| and stores the endpoints of the resulting set in
+-  // |match_range|.
+-  const auto match_range(std::equal_range(
+-      keyword_to_turl_.begin(), keyword_to_turl_.end(),
+-      typename KeywordToTURL::value_type(prefix, nullptr), LessWithPrefix()));
+-
+-  // Add to vector of matching keywords.
+-  for (auto i = match_range.first; i != match_range.second; ++i) {
++  // Entries that begin with `prefix` are contiguous from the first key not
++  // ordered before `prefix`, so start scanning at lower_bound() rather than
++  // traversing the whole map through equal_range().
++  for (auto i = keyword_to_turl_.lower_bound(prefix);
++       i != keyword_to_turl_.end() && i->first.starts_with(prefix); ++i) {
+     if (!supports_replacement_only ||
+         i->second->url_ref().SupportsReplacement(search_terms_data())) {
+       turls->push_back(i->second);
+--- a/components/search_engines/template_url_service.h
++++ b/components/search_engines/template_url_service.h
+@@ -744,10 +744,6 @@ class TemplateURLService final : public
+     DSP_CHANGE_MAX,
+   };
+
+-  // Helper functor for FindMatchingKeywords(), for finding the range of
+-  // keywords which begin with a prefix.
+-  class LessWithPrefix;
+-
+   // Used to defer notifications until the last Scoper is destroyed by leaving
+   // the scope of a code block.
+   class Scoper;

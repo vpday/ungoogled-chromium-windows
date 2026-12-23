@@ -1,0 +1,40 @@
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -9019,6 +9019,17 @@
+ void ChromeContentBrowserClient::GetHyphenationDictionary(
+     base::OnceCallback<void(const base::FilePath&)> callback) {
+ #if BUILDFLAG(USE_MINIKIN_HYPHENATION) && !BUILDFLAG(IS_ANDROID)
++#if BUILDFLAG(IS_WIN)
++  // Windows builds carry the dictionaries beside chrome.dll, so resolve that
++  // bundled directory directly instead of depending on the component updater.
++  base::FilePath hyph_dir;
++  if (!base::PathService::Get(base::DIR_MODULE, &hyph_dir)) {
++    base::PathService::Get(base::DIR_EXE, &hyph_dir);
++  }
++  hyph_dir = hyph_dir.AppendASCII("hyphen-data");
++  std::move(callback).Run(hyph_dir);
++#else
++
+   // Chrome for Testing bundles hyphenation dictionaries however, if the
+   // component updater is disabled (which is commonly the case with test
+   // automation frameworks), the hyphenation dictionaries directory is never
+@@ -9038,6 +9049,7 @@
+
+   component_updater::HyphenationComponentInstallerPolicy::
+       GetHyphenationDictionary(std::move(callback));
++#endif  // BUILDFLAG(IS_WIN)
+ #endif
+ }
+
+--- a/chrome/browser/component_updater/registration.cc
++++ b/chrome/browser/component_updater/registration.cc
+@@ -181,7 +181,8 @@
+   apps::chrome_app_deprecation::RegisterAllowlistComponentUpdater(cus);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+
+-#if BUILDFLAG(USE_MINIKIN_HYPHENATION) && !BUILDFLAG(IS_ANDROID)
++#if BUILDFLAG(USE_MINIKIN_HYPHENATION) && !BUILDFLAG(IS_ANDROID) && \
++    !BUILDFLAG(IS_WIN)
+   RegisterHyphenationComponent(cus);
+ #endif
+

@@ -2,6 +2,7 @@ ungoogled-chromium/windows/windows-disable-reorder-fix-linking.patch
 ungoogled-chromium/windows/windows-disable-encryption.patch
 ungoogled-chromium/windows/windows-disable-machine-id.patch
 ungoogled-chromium/windows/windows-compile-mini-installer.patch
+helium/bundle-elevation-service.patch
 ungoogled-chromium/windows/windows-no-unknown-warnings.patch
 ungoogled-chromium/windows/windows-common-optimizations.patch
 ungoogled-chromium/windows/windows-disable-event-log.patch
@@ -25,7 +26,6 @@ helium/disable-user-education-nags.patch
 helium/disable-live-caption-completely.patch
 helium/degoogle-context-menu.patch
 helium/disable-outdated-build-detector.patch
-helium/reduce-accept-language-headers.patch
 helium/infinite-tab-freezing.patch
 helium/disable-fedcm-bubble.patch
 helium/hibernate-tab-context-menu.patch
@@ -79,6 +79,12 @@ helium/toast.patch
 helium/simplify-side-panel-position.patch
 helium/bookmark-button-bg-fix.patch
 helium/fix-tab-sync-unreached-error.patch
+helium/unbreak-chromium-link.patch
+helium/remove-results-help-link.patch
+helium/fix-page-names.patch
+helium/fix-text-on-cookies-page.patch
+helium/remove-safety-hub-entry-points.patch
+helium/enable-screenshots.patch
 cromite/Disable-support-for-pointer-device-id.patch
 cromite/Lock-Profile-Cookie-Database.patch
 cromite/Media-fingerprinting-mitigations.patch
@@ -91,6 +97,7 @@ cromite/Keep-disabled-CpuPerformance.patch
 brave/crashpad-prune-win-environment-block.patch
 brave/consolidated-features-overrides.patch
 ungoogled-chromium/windows/windows-additional-feature-overrides.patch
+helium/remove-unused-ntp-resources.patch
 brave/kill-profile-reset-report-uploader.patch
 brave/disable-global-signin-promos.patch
 brave/suppress-undo-tab-close-toast.patch
@@ -180,3 +187,6 @@ ungoogled-chromium/windows/windows-disable-ukm-recording.patch
 ungoogled-chromium/windows/windows-purge-legacy-ukm-database.patch
 ungoogled-chromium/windows/windows-disable-third-party-origin-trials.patch
 ungoogled-chromium/windows/windows-disable-additional-web-apis.patch
+ungoogled-chromium/windows/windows-template-url-prefix-lookup.patch
+helium/bundle-hyphenation-data.patch
+ungoogled-chromium/windows/windows-use-bundled-hyphenation-data.patch

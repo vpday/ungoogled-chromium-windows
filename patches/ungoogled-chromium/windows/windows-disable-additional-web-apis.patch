@@ -27,6 +27,15 @@
          "Mac": "stable",
          "Linux": "stable",
          "ChromeOS": "stable",
+@@ -527,7 +527,7 @@
+       // Gates access to the responseConstraint enhancement for "AIPromptAPI".
+       // This feature alone does not expose any "AIPromptAPI" feature access.
+       name: "AIPromptAPIStructuredOutput",
+-      status: "stable",
++      status: "experimental",
+     },
+     {
+       // Gates access to the tool use (function calling) enhancement for
 @@ -580,7 +580,7 @@
        name: "AISummarizationAPI",
        base_feature_status: "disabled",
@@ -63,6 +72,15 @@
      },
      {
        // The retry ability for Fetch keepalive requests.
+@@ -4104,7 +4104,7 @@
+     },
+     {
+       name: "InstallOnDeviceSpeechRecognition",
+-      status: "stable",
++      status: "experimental",
+     },
+     {
+       name: "IntegrityPolicyScript",
 @@ -4186,14 +4186,14 @@
      {
        name: "LanguageDetectionAPI",
@@ -78,6 +96,33 @@
 -      base_feature_status: "enabled",
 +      base_feature_status: "disabled",
        copied_from_base_feature_if: "overridden",
+     },
+     {
+@@ -4909,7 +4909,7 @@
+     },
+     {
+       name: "OnDeviceWebSpeechAvailable",
+-      status: "stable",
++      status: "experimental",
+     },
+     {
+       name: "OnDeviceWebSpeechQuality",
+@@ -5427,7 +5427,7 @@
+     },
+     {
+       name: "PrivateStateTokens",
+-      status: "stable",
++      status: "experimental",
+       base_feature: "none",
+       public: true,
+     },
+@@ -5986,7 +5986,7 @@
+     {
+       name: "ScriptedSpeechRecognition",
+       public: true,
+-      status: "stable",
++      status: "experimental",
+       base_feature: "none",
      },
      {
 @@ -6310,7 +6310,7 @@
@@ -116,6 +161,15 @@
        copied_from_base_feature_if: "overridden",
      },
      {
+@@ -7310,7 +7311,7 @@
+     // This is a kill switch for the unprefixed Web Speech API.
+     {
+       name: "UnprefixedSpeechRecognition",
+-      status: "stable",
++      status: "experimental",
+     },
+     {
+       name: "UnrestrictedMeasureUserAgentSpecificMemory",
 @@ -7851,7 +7852,7 @@
      },
      {
@@ -125,6 +179,15 @@
      },
      {
        // It is only enabled in extension environment for now.
+@@ -7997,7 +7998,7 @@
+     {
+       name: "WebSpeechTimestamps",
+       status: {
+-        "Win": "stable",
++        "Win": "experimental",
+         "Mac": "stable",
+         "Linux": "stable",
+         "default": "",
 @@ -8092,7 +8093,7 @@
      {
        name: "WebUSB",
