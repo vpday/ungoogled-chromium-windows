@@ -279,15 +279,7 @@
                  auto* tab_interface = bwi->GetActiveTabInterface();
                  CHECK(tab_interface);
  
-@@ -1230,7 +1099,6 @@
- 
- void BrowserActions::InitializeChromeMenuActions() {
-   Profile* const profile = base::to_address(profile_);
--  TabStripModel* const tab_strip_model = bwi_->GetTabStripModel();
-   BrowserWindowInterface* const bwi = base::to_address(bwi_);
-   const bool is_guest_session = profile->IsGuestSession();
- 
-@@ -1616,43 +1484,6 @@
+@@ -1616,43 +1485,6 @@
            .SetAccelerator(GetAcceleratorForCommandId(IDC_DEV_TOOLS))
            .Build());
  
@@ -331,7 +323,7 @@
    root_action_item_->AddChild(
        actions::ActionItem::Builder(
            base::BindRepeating(
-@@ -1713,81 +1544,6 @@
+@@ -1713,81 +1545,6 @@
                                              : kQrCodeChromeRefreshOldIcon)
            .SetEnabled(false)
            .SetVisible(!sharing_hub::SharingIsDisabledByPolicy(profile))
@@ -413,45 +405,6 @@
            .Build());
  
    // TODO(crbug.com/435220196): Ideally this action would have
-@@ -1807,38 +1563,6 @@
-             .SetVisible(ShouldShowChromeLabsUI(profile))
-             .Build());
-   }
--
--  root_action_item_->AddChild(
--      ChromeMenuAction(
--          base::BindRepeating(
--              [](BrowserWindowInterface* bwi, TabStripModel* tab_strip_model,
--                 actions::ActionItem* item,
--                 actions::ActionInvocationContext context) {
--                content::WebContents* const web_contents =
--                    tab_strip_model->GetActiveWebContents();
--                if (PasswordsModelDelegateFromWebContents(web_contents)
--                        ->GetState() == password_manager::ui::INACTIVE_STATE) {
--                  chrome::ShowPasswordManager(bwi);
--                } else {
--                  auto* const controller =
--                      ManagePasswordsUIController::FromWebContents(
--                          web_contents);
--                  if (controller->IsShowingBubble()) {
--                    controller->HideBubble(
--                        /*initiated_by_bubble_manager=*/false);
--                  } else {
--                    chrome::ManagePasswordsForPage(bwi);
--                  }
--                }
--              },
--              bwi, tab_strip_model),
--          kActionShowPasswordsBubbleOrPage, IDS_VIEW_PASSWORDS,
--          IDS_VIEW_PASSWORDS,
--          features::IsRoundedIconsEnabled()
--              ? vector_icons::kPasswordManagerIcon
--              : vector_icons::kPasswordManagerOldIcon)
--          .SetEnabled(!is_guest_session)
--          .Build());
- 
-   root_action_item_->AddChild(
-       ChromeMenuAction(
 --- a/chrome/browser/ui/views/translate/translate_bubble_controller.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_controller.cc
 @@ -50,11 +50,7 @@ const char kTranslatePartialTranslationS
@@ -508,11 +461,10 @@
  }
 --- a/chrome/browser/ui/web_applications/app_browser_controller.cc
 +++ b/chrome/browser/ui/web_applications/app_browser_controller.cc
-@@ -466,12 +466,8 @@ std::vector<actions::ActionId> AppBrowse
- 
+@@ -467,11 +467,8 @@ std::vector<actions::ActionId> AppBrowse
    std::vector<actions::ActionId> types_enabled = {
        kActionFind,
--      kActionShowPasswordsBubbleOrPage,
+       kActionShowPasswordsBubbleOrPage,
 -      kActionShowTranslate,
        kActionShowZoomBubble,
        kActionShowFileSystemAccess,
@@ -521,30 +473,16 @@
    };
  
  #if DCHECK_IS_ON()
-@@ -494,10 +490,7 @@ AppBrowserController::GetTitleBarPageAct
- 
+@@ -495,9 +492,7 @@ AppBrowserController::GetTitleBarPageAct
    std::vector<PageActionIconType> types_enabled;
    types_enabled.push_back(PageActionIconType::kFind);
--  types_enabled.push_back(PageActionIconType::kManagePasswords);
+   types_enabled.push_back(PageActionIconType::kManagePasswords);
 -  types_enabled.push_back(PageActionIconType::kTranslate);
    types_enabled.push_back(PageActionIconType::kFileSystemAccess);
 -  types_enabled.push_back(PageActionIconType::kSaveCard);
  
    return types_enabled;
  }
---- a/chrome/browser/ui/passwords/manage_passwords_ui_controller.cc
-+++ b/chrome/browser/ui/passwords/manage_passwords_ui_controller.cc
-@@ -1346,7 +1346,9 @@ void ManagePasswordsUIController::Update
- 
-   // Update the visibility of the page action based on the current state
-   // and the passwords action item.
--  controller->UpdateVisibility(state, *this, *passwords_action_item);
-+  if (passwords_action_item) {
-+    controller->UpdateVisibility(state, *this, *passwords_action_item);
-+  }
- 
-   if (show_bubble) {
-     PasswordBubbleViewBase::CloseCurrentBubble();
 --- a/chrome/browser/ui/autofill/autofill_bubble_controller_base.cc
 +++ b/chrome/browser/ui/autofill/autofill_bubble_controller_base.cc
 @@ -95,7 +95,8 @@ void AutofillBubbleControllerBase::Updat
