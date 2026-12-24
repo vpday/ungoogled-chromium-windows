@@ -174,6 +174,15 @@
  const base::FeatureParam<bool> kGlicTextSelectionContextMenuMessageFirstFre{
      &kGlicTextSelectionContextMenu, "message_first_fre", false};
  const base::FeatureParam<bool> kGlicTextSelectionContextMenuAutoSubmit{
+@@ -247,7 +247,7 @@ bool IsGlicNativeLoadingPlaceholderEnabled() {
+          !base::FeatureList::IsEnabled(kGlicNoWebUiLoader);
+ }
+
+-BASE_FEATURE(kGeic, FEATURE_ENABLED_BY_DEFAULT_NON_ANDROID);
++BASE_FEATURE(kGeic, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ const base::FeatureParam<bool> kGeicEnabledParam{&kGeic, "enabled", true};
+
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
 @@ -143,7 +143,8 @@ void GlobalFeatures::PostBrowserProcessInit(
@@ -875,6 +884,15 @@
  
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
+@@ -78,7 +78,7 @@ BASE_FEATURE(kClientSideDetectionClipboardCopyApi,
+ #if BUILDFLAG(IS_IOS) || BUILDFLAG(IS_ANDROID)
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ #else
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ #endif
+ constexpr base::FeatureParam<double> kCsdClipboardCopyApiHCAcceptanceRate{
+     &kClientSideDetectionClipboardCopyApi, "HCAcceptanceRate",
 @@ -301,7 +301,7 @@ BASE_FEATURE(kCreateNotificationsAccepte
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -1057,6 +1075,15 @@
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
  
  BASE_FEATURE(kSigninWindows10DepreciationStateBypassForTesting,
+@@ -1006,7 +994,7 @@ BASE_FEATURE(kSwitchToIncognitoInSettings, base::FEATURE_ENABLED_BY_DEFAULT);
+ #endif  // BUILDFLAG(IS_ANDROID)
+
+ BASE_FEATURE(kSyncEnableBookmarksInTransportMode,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+
+ #if BUILDFLAG(IS_CHROMEOS)
+ BASE_FEATURE(kUndoChromeOsUseConsentLevelSignin,
 --- a/components/skills/features.cc
 +++ b/components/skills/features.cc
 @@ -7,15 +7,9 @@

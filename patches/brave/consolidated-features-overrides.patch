@@ -104,6 +104,17 @@
  
  // An estimated high bound for the time it takes Google to ingest updates to an
  // SCT log. Chrome will wait for at least this time plus the Log's Maximum Merge
+--- a/components/commerce/core/commerce_feature_list.cc
++++ b/components/commerce/core/commerce_feature_list.cc
+@@ -120,7 +120,7 @@ const re2::RE2& GetCouponPartnerMerchantPattern() {
+ BASE_FEATURE(kCommerceAllowLocalImages, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kCommerceAllowOnDemandBookmarkUpdates,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kCommerceMerchantViewer, base::FEATURE_DISABLED_BY_DEFAULT);
+
 --- a/components/compose/core/browser/compose_features.cc
 +++ b/components/compose/core/browser/compose_features.cc
 @@ -10,7 +10,7 @@ namespace compose::features {
@@ -115,8 +126,48 @@
  
  BASE_FEATURE(kComposeInputParams, base::FEATURE_DISABLED_BY_DEFAULT);
  
+@@ -20,7 +20,7 @@ BASE_FEATURE(kComposeAXSnapshot, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kComposeAutoSubmit, base::FEATURE_DISABLED_BY_DEFAULT);
+
+-BASE_FEATURE(kComposeEligible, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kComposeEligible, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kEnableComposeSavedStateNudge,
+              "ComposeNudge",
+--- a/components/history_clusters/core/features.cc
++++ b/components/history_clusters/core/features.cc
+@@ -13,7 +13,7 @@ namespace history_clusters {
+
+ namespace internal {
+
+-BASE_FEATURE(kJourneysImages, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kJourneysImages, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ const base::FeatureParam<bool> kJourneysImagesCover{
+     &kJourneysImages, "JourneysImagesCover", true};
+--- a/components/history_clusters/core/on_device_clustering_features.cc
++++ b/components/history_clusters/core/on_device_clustering_features.cc
+@@ -24,7 +24,7 @@ BASE_FEATURE(kOnDeviceClusteringBlocklists,
+
+ BASE_FEATURE(kOnDeviceClusteringKeywordFiltering,
+              "JourneysKeywordFiltering",
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+
+ }  // namespace features
+ }  // namespace history_clusters
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
+@@ -176,7 +176,7 @@ BASE_FEATURE(kMostVisitedTilesHorizontalRenderGroup,
+ // suggestion titles and non-prefixes as opposed to be restricted to URL
+ // prefixes. Will also adjust the location bar UI and omnibox text selection to
+ // accommodate the autocompletions.
+-BASE_FEATURE(kRichAutocompletion, "OmniboxRichAutocompletion", ENABLED);
++BASE_FEATURE(kRichAutocompletion, "OmniboxRichAutocompletion", base::FEATURE_DISABLED_BY_DEFAULT);
+
+ // Enables the AIM eligibility diagnostic component extension.
+ BASE_FEATURE(kAimEligibilityComponentExtension, DISABLED);
 @@ -426,7 +426,7 @@ BASE_FEATURE(kMlUrlScoreCaching, enable_
  
  // If enabled, runs the ML scoring model to assign new relevance scores to the
@@ -195,6 +246,17 @@
  
  BASE_FEATURE(kGlicActorPermissionsAutoReject, base::FEATURE_ENABLED_BY_DEFAULT);
  
+--- a/components/privacy_sandbox/privacy_sandbox_features.cc
++++ b/components/privacy_sandbox/privacy_sandbox_features.cc
+@@ -9,7 +9,7 @@
+ namespace privacy_sandbox {
+
+ BASE_FEATURE(kEnforcePrivacySandboxAttestations,
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kDefaultAllowPrivacySandboxAttestations,
+              base::FEATURE_DISABLED_BY_DEFAULT);
 --- a/components/segmentation_platform/public/features.cc
 +++ b/components/segmentation_platform/public/features.cc
 @@ -13,7 +13,7 @@ namespace segmentation_platform::feature
@@ -215,6 +277,28 @@
  
  BASE_FEATURE(kSegmentationPlatformTabletProductivityUser,
               base::FEATURE_ENABLED_BY_DEFAULT);
+--- a/components/sync/base/features.cc
++++ b/components/sync/base/features.cc
+@@ -83,7 +83,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
+ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
+ #endif
+
+-DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuableMetadata);
++BASE_FEATURE(kSyncAutofillValuableMetadata, base::FEATURE_DISABLED_BY_DEFAULT);
+
+ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncWalletFlightReservations);
+
+--- a/components/sync/base/features.h
++++ b/components/sync/base/features.h
+@@ -102,7 +102,7 @@ DECLARE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
+ #endif
+
+ // Enables syncing of usage metadata from Google Wallet passes.
+-DECLARE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuableMetadata);
++BASE_DECLARE_FEATURE(kSyncAutofillValuableMetadata);
+
+ // Enables syncing of flight reservations coming from Google Wallet.
+ DECLARE_SYNC_AUTOFILL_AI_FEATURE(kSyncWalletFlightReservations);
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
 @@ -1641,7 +1641,7 @@ BASE_FEATURE(kIOThreadInteractiveThreadT

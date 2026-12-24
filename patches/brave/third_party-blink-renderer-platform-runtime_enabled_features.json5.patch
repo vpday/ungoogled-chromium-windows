@@ -1,6 +1,16 @@
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-@@ -3023,7 +3023,7 @@
+@@ -1540,7 +1540,8 @@
+       // info.
+       name: "ControlledFrame",
+       public: true,
+-      status: "stable",
++      status: "experimental",
++      base_feature_status: "disabled",
+     },
+     {
+       // Enable support for requesting SecurityInfo in WebRequest API
+@@ -3023,7 +3024,7 @@
      {
        name: "ExtensionScriptTagging",
        public: true,
@@ -9,7 +19,7 @@
        base_feature: "ExtensionScriptTagging",
      },
      {
-@@ -5360,7 +5360,7 @@
+@@ -5360,7 +5361,7 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -18,7 +28,7 @@
      },
      {
        // Used to allow prerender cross-origin iframes with an opt-in response
-@@ -5434,7 +5434,7 @@
+@@ -5434,7 +5435,7 @@
      },
      {
        name: "ProfilerAPI",

@@ -132,6 +132,9 @@ brave/services-device-public-cpp-device_features.cc.patch
 brave/third_party-blink-common-features.cc.patch
 brave/third_party-blink-renderer-platform-runtime_enabled_features.json5.patch
 brave/ui-gfx-image-image_skia.cc.patch
+brave/chrome-browser-ui-toasts-toast_controller.cc.patch
+brave/chrome-browser-ui-omnibox-omnibox_controller.cc.patch
+brave/chrome-browser-extensions-api-webrtc_logging_private-webrtc_logging_private_api.cc.patch
 cromite/WIN-disable-annotate-downloads.patch
 cromite/WIN-Disable-first-run.patch
 cromite/WIN-Fix-log-to-file.patch

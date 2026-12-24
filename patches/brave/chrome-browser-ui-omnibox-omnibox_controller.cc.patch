@@ -1,0 +1,34 @@
+--- a/chrome/browser/ui/omnibox/omnibox_controller.cc
++++ b/chrome/browser/ui/omnibox/omnibox_controller.cc
+@@ -97,30 +97,7 @@ void OmniboxController::StopAutocomplete(bool clear_result) const {
+                                      : AutocompleteStopReason::kInteraction);
+ }
+
+-void OmniboxController::StartZeroSuggestPrefetch() {
+-  TRACE_EVENT0("omnibox", "OmniboxController::StartZeroSuggestPrefetch");
+-  if (base::FeatureList::IsEnabled(features::kPrewarm) &&
+-      base::FeatureList::IsEnabled(features::kPrewarmZeroSuggestTrigger)) {
+-    client_->MaybePrewarmForDefaultSearchEngine(PrewarmTrigger::kZeroSuggest);
+-  }
+-
+-  auto page_classification =
+-      client_->GetPageClassification(/*is_prefetch=*/true);
+-
+-  GURL current_url = client_->GetURL();
+-  std::u16string text = base::UTF8ToUTF16(current_url.spec());
+-
+-  if (omnibox::IsNTPPage(page_classification)) {
+-    text.clear();
+-  }
+-
+-  AutocompleteInput input(text, page_classification,
+-                          client_->GetSchemeClassifier());
+-  input.set_current_url(current_url);
+-  input.set_current_title(client_->GetTitle());
+-  input.set_focus_type(metrics::OmniboxFocusType::INTERACTION_FOCUS);
+-  autocomplete_controller_->StartPrefetch(input);
+-}
++void OmniboxController::StartZeroSuggestPrefetch() {}
+
+ void OmniboxController::OnResultChanged(AutocompleteController* controller,
+                                         bool default_match_changed) {

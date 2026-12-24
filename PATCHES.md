@@ -1,215 +1,240 @@
 # Windows Optimizations & Curated Patches Reference
 
-## 1. Windows Native Optimizations and Feature Overrides (`patches/ungoogled-chromium/windows/`)
+Complete reference for all Windows-native and curated downstream patches in this repository.
 
-- `windows-common-optimizations.patch`: Enables Clang -O3 (in both `optimize` and `optimize_max`) and ThinLTO optimization, fast floating-point contractions, and removes release-build assertion overhead to improve rendering and execution speed across all architectures.
-- `windows-x64-optimizations.patch`: Enables AVX2 and FMA hardware acceleration on x64 builds while avoiding microarchitectural slow-instruction bottlenecks for smooth high-load performance.
-- `windows-additional-feature-overrides.patch`: Disables desktop AI assistants (Glic) and their profile manager bootstrap, on-device AI/contextual cueing, speculative preloading/search prefetch/preconnect, telemetry, Windows taskbar pinning/shortcut migration background tasks, the segmentation UKM engine/SQL metrics store, and remaining DevTools AI/GDP feature flags, disables on-device head/URL-scoring omnibox providers and platform-agnostic X-Geo headers, disables Secure Payment Confirmation, service-worker payment apps, and JIT payment app flows, and tunes background tab freezing, closing tab responsiveness, and redundant Windows window frame/activation updates.
-- `windows-multiple-search-engines-context-menu.patch`: Adds multi-engine search options to the right-click menu when selecting text. Enable via `chrome://flags#enable-multiple-search-engines-context-menu` or `--enable-multiple-search-engines-context-menu`.
-- `windows-disable-digital-credentials.patch`: Blocks websites from silently invoking Digital Identity Credentials API requests.
-- `windows-disable-jumplist-history.patch`: Prevents writing frequently visited sites and recently closed tabs to the Windows taskbar JumpList to avoid unencrypted OS-level browsing history leaks.
-- `windows-disable-antivirus-metrics-provider.patch`: Removes startup WMI/TPM/memory/PDH Windows metrics provider registrations and eliminates unnecessary background utility processes.
-- `windows-disable-default-browser-startup-metrics.patch`: Removes the Windows startup beacon reads and UserChoice registry timestamp collection used by default-browser transition metrics.
-- `windows-disable-pepc-elements.patch`: Disables in-page declarative permission and app installation elements to prevent clickjacking and deceptive permission prompts.
-- `windows-disable-ai-page-content-tracking.patch`: Disables heuristic scanning of password fields, SVGs, and layout trees for on-device AI content extraction.
-- `windows-disable-webrtc-diagnostic-logging.patch`: Disables WebRTC diagnostic logging and removes related debugging interfaces to eliminate fingerprinting surfaces.
-- `windows-hide-navigator-webdriver.patch`: Hides the `navigator.webdriver` flag to prevent legitimate browsing sessions from being misidentified as automated bots.
-- `windows-spoof-webgpu-adapter-info.patch`: Normalizes WebGPU adapter information and aligns it with WebGL disclosures to avoid hardware contradictions.
-- `windows-deterministic-canvas-noise.patch`: Applies deterministic edge micro-noise to Canvas rendering, defeating canvas fingerprinting while preserving solid color geometries.
-- `windows-spoof-webgl-params.patch`: Normalizes over 80 WebGL parameters and applies readback protection to weaken hardware fingerprinting.
-- `windows-restore-webgl-pixel-local-storage-draft.patch`: Restores `WEBGL_shader_pixel_local_storage` to the draft-extension gate so it is not exposed to ordinary pages.
-- `windows-timezone-sandbox.patch`: Supports setting an isolated browser timezone via `--timezone` that resists system clock updates.
-- `windows-permissions-consistency.patch`: Aligns browser-internal permission states with JavaScript queries when custom permission policies are specified.
-- `windows-font-fallback-filter.patch`: Restricts local system font enumeration via `--font-blacklist` to mitigate font-based tracking.
-- `windows-media-devices-limit.patch`: Limits the number of enumerated audio and video devices via `--limit-media-devices` to prevent hardware enumeration fingerprinting.
-- `windows-speech-voices-narrow.patch`: Limits the number of returned speech synthesis voices via `--limit-speech-voices` and normalizes localized Windows voice names.
-- `windows-geolocation-override.patch`: Provides smooth, natural simulated GPS movement via `--geolocation=lat,lng` to defeat static spoofing detection.
-- `windows-clipboard-off-the-record.patch`: Isolates text and links copied in incognito mode from the Windows 10/11 clipboard history (`Win + V`) and cloud clipboard synchronization.
-- `windows-block-tsf-recall-learning.patch`: Signals Windows Text Services Framework to block Windows 11 Copilot+ Recall OCR screen capture and cloud IME dictionary harvesting.
-- `windows-keep-window-open-on-last-tab.patch`: Automatically opens a new blank tab when closing the last tab, preventing accidental browser window termination.
-- `windows-disable-reading-mode.patch`: Completely disables broken Reading Mode (Read Anything) entry points, address bar chips, background optimization guide polling, and WebUI routes.
-- `windows-force-context-menu-on-shift-right-click.patch`: Forces the native context menu on Shift + Right-Click even when overridden by web scripts, preserving text selection and search context actions while safeguarding interactive Canvas and WebGL elements.
-- `windows-utility-process-start-hidden.patch`: Launches unsandboxed Windows utility processes with `start_hidden = true` to prevent transient console window flashing when running with `--no-sandbox`.
-- `windows-force-text-selection.patch`: Bypasses webpage-imposed text selection restrictions, enabling native mouse dragging and double-click word selection; supports instant penetration via the Alt key while suppressing accidental "Save Link As" downloads, penetrates transparent overlay masks, restores selectable text extraction in TextIterator and HTML markup serialization, suppresses script-driven selection clearing, and provides theme-colored highlight fallbacks.
-- `windows-anti-clipboard-hijack.patch`: Prevents webpages from hijacking clipboard copy operations; rescues Ctrl+C keydown cancellation, auto-heals wiped selections, automatically strips trailing copyright notices and URLs via normalized structural prefix and boundary detection across plain text and HTML, filters tracking watermarks while preserving emojis and non-Latin scripts, enforces strict exemptions for developer code-copy buttons and productivity suites (Google Docs, VS Code Web), blocks asynchronous clipboard overwrites, and provides a per-tab toggle via Ctrl + Shift + F8 with page-navigation auto-reset.
-- `windows-disable-processor-metrics.patch`: Removes the low-priority startup task that spawns a background utility process to collect processor metrics.
-- `windows-disable-storage-durability-metrics.patch`: Disables the Windows storage durability metrics probe on startup.
-- `windows-disable-ukm-recording.patch`: Prevents URL-keyed metrics (UKM) recording from being enabled and stops persisting or retaining UKM client, session, and unsent log state in Local State.
-- `windows-purge-legacy-ukm-database.patch`: Deletes any leftover on-disk `segmentation_platform/ukm_db` database files in the background when the segmentation UKM engine is disabled.
-- `windows-disable-third-party-origin-trials.patch`: Rejects third-party (`is_third_party`) Origin Trial tokens in `TrialTokenValidator` and blocks experimental/fingerprinting/AI Origin Trials in `OriginTrialContext::CanEnableTrialFromName()` while preserving safe first-party Origin Trials.
-- `windows-disable-additional-web-apis.patch`: Moves `WebXR`, `WebUSB`, `WebHID`, `Serial`, `FedCm`, `FetchLaterAPI`, `AIPromptAPI`, `AIPromptAPIMultimodalInput`, `AIPromptAPIStructuredOutput`, `AISummarizationAPI`, `InstallOnDeviceSpeechRecognition`, `OnDeviceWebSpeechAvailable`, `PrivateStateTokens`, `ScriptedSpeechRecognition`, `UnprefixedSpeechRecognition`, `WebSpeechTimestamps`, `TranslationAPI`, `LanguageDetectionAPI`, and `DevicePosture` out of `stable` (`experimental`), and disables `AIEmbeddingsAPI`, translation/language-detection base features, and `TextFragmentIdentifiers` (with `TextFragmentAnchor` disabled).
-- `windows-template-url-prefix-lookup.patch`: Optimizes Omnibox keyword prefix lookup by replacing `equal_range` over the full keyword map with `lower_bound` plus a prefix iteration.
-- `windows-use-bundled-hyphenation-data.patch`: Loads hyphenation dictionaries from the bundled `hyphen-data` directory beside `chrome.dll` on Windows (`DIR_MODULE`, falling back to `DIR_EXE`) and skips registering the hyphenation component updater on Windows so offline dictionaries work without Google component updates.
+## 1. Windows-Specific Optimizations, Privacy, and Fixes (`patches/ungoogled-chromium/windows/`)
+
+### 1.1 Speed & Optimization
+- `windows-common-optimizations.patch`: Applies stronger compiler optimizations across all Windows versions (x64, x86, and ARM64) for faster page loading and rendering, lighter runtime checks in release builds, and quieter build logs.
+- `windows-enable-dtlto.patch`: Speeds up linking across multiple CPU cores when building the browser (does not change browsing behavior).
+- `windows-x64-optimizations.patch`: Only used for 64-bit Intel/AMD (x64) builds. Enables newer CPU instructions (AVX2/FMA era) for better speed while avoiding slower instructions on some processors.
+
+### 1.2 Privacy, Features, and Everyday Use
+- `windows-additional-feature-overrides.patch`: Turns off a large bundle of built-in annoyances and background features by default:
+  - Disables built-in AI assistants (such as Glic / Gemini-in-Chrome), on-device AI helpers, and DevTools AI features.
+  - Stops speculative background preloading, telemetry, taskbar pinning/shortcut background tasks, and extra metrics databases.
+  - Disables location headers, online/on-device omnibox scoring helpers, extra web payment flows, automatic bookmark sync in signed-out transport mode, and clipboard scanning hooks.
+  - Improves background tab freezing, tab closing responsiveness, and unnecessary window frame redraws on Windows.
+- `windows-multiple-search-engines-context-menu.patch`: Adds multiple search engine choices to the right-click menu when you highlight text. Turn it on in `chrome://flags#enable-multiple-search-engines-context-menu` or with `--enable-multiple-search-engines-context-menu`.
+- `windows-disable-encryption.patch`: Adds an optional `--disable-encryption` flag (also in `chrome://flags`) so cookies, passwords, and settings aren't tied to one Windows PC. Useful mainly for portable setups on an already encrypted drive.
+- `windows-disable-machine-id.patch`: Adds an optional `--disable-machine-id` flag (also in `chrome://flags`) to stop generating a machine-specific ID tied to your user data folder.
+- `windows-disable-download-warning-prompt.patch`: Turns off built-in download danger warning prompts so downloads aren't automatically flagged or blocked.
+- `windows-disable-event-log.patch`: Stops the browser and its helper services from writing entries to the Windows Event Log.
+- `windows-disable-rlz.patch`: Removes Google RLZ promotional tracking cleanup code from the installer and uninstaller.
+- `windows-disable-jumplist-history.patch`: Stops saving frequently visited sites and recently closed tabs to the Windows taskbar right-click menu (Jump List).
+- `windows-disable-antivirus-metrics-provider.patch`: Stops startup checks that read antivirus, TPM, memory, and hardware info and cuts out extra background helper processes.
+- `windows-disable-default-browser-startup-metrics.patch`: Stops reading Windows registry timestamps used to track default-browser switches at startup.
+- `windows-disable-pepc-elements.patch`: Disables special webpage buttons that ask for permissions or app installs inline, reducing clickjacking and misleading prompts.
+- `windows-disable-ai-page-content-tracking.patch`: Stops background scanning of webpage forms, password fields, images, and layouts for AI content extraction.
+- `windows-hide-navigator-webdriver.patch`: Hides the browser flag that marks sessions as automated, reducing false "bot" blocks on normal websites.
+- `windows-spoof-webgpu-adapter-info.patch`: Reports cleaner, more consistent graphics card info through WebGPU so it matches WebGL and gives away less about your hardware.
+- `windows-deterministic-canvas-noise.patch`: Adds subtle, consistent noise to Canvas graphics to make browser fingerprinting harder without distorting solid colors or normal shapes.
+- `windows-spoof-webgl-params.patch`: Standardizes over 80 WebGL graphics details and protects pixel readbacks to reduce hardware fingerprinting.
+- `windows-restore-webgl-pixel-local-storage-draft.patch`: Keeps a niche WebGL graphics extension hidden behind draft settings so ordinary websites cannot use it.
+- `windows-timezone-sandbox.patch`: Lets you run the browser with a custom timezone using `--timezone`, independent of your Windows clock.
+- `windows-permissions-consistency.patch`: Keeps what websites see about permission states consistent with the custom permission rules you set in the browser.
+- `windows-font-fallback-filter.patch`: Lets you hide selected system fonts from websites using `--font-blacklist` to make font-based tracking harder.
+- `windows-media-devices-limit.patch`: Lets you cap how many microphones and cameras websites can see using `--limit-media-devices`.
+- `windows-speech-voices-narrow.patch`: Lets you limit how many text-to-speech voices websites can see using `--limit-speech-voices` and tidies up Windows voice names.
+- `windows-geolocation-override.patch`: Lets you pass `--geolocation=lat,lng` with subtle, natural movement instead of a frozen fake coordinate.
+- `windows-clipboard-off-the-record.patch`: Keeps text and links copied in Incognito windows out of Windows clipboard history (`Win + V`) and cloud clipboard sync.
+- `windows-block-tsf-recall-learning.patch`: Tells Windows typing services not to feed your text into Windows 11 Recall snapshots or cloud IME learning.
+- `windows-keep-window-open-on-last-tab.patch`: Opens a new blank tab instead of closing the whole browser window when you close your last tab.
+- `windows-disable-reading-mode.patch`: Removes Reading Mode buttons, address bar icons, background polling, and internal pages.
+- `windows-force-context-menu-on-shift-right-click.patch`: Pressing `Shift + Right-Click` always opens the browser's normal menu even on sites that block right-click, without breaking interactive Canvas/WebGL apps.
+- `windows-utility-process-start-hidden.patch`: Hides brief black console window flashes when running background helper processes with `--no-sandbox`.
+- `windows-force-text-selection.patch`: Lets you select and copy text on websites that try to block mouse dragging or double-click selection. Holding `Alt` helps select text over links or invisible overlays without triggering accidental downloads, and keeps selected text visible.
+- `windows-anti-clipboard-hijack.patch`: Stops websites from tampering with your copy (`Ctrl + C`) actions. It recovers cancelled copies, restores cleared selections, and trims appended "copyright/source link" text or tracking watermarks while leaving emojis and non-English scripts intact. It skips code-copy buttons and apps like Google Docs or VS Code Web, and lets you toggle it for the current tab with `Ctrl + Shift + F8` (resets when you navigate).
+- `windows-disable-processor-metrics.patch`: Stops a startup background task that launches a helper process just to gather CPU metrics.
+- `windows-disable-storage-durability-metrics.patch`: Turns off a startup probe that collects Windows storage durability metrics.
+- `windows-disable-ukm-recording.patch`: Turns off URL-based usage logging (UKM) and stops saving related IDs or unsent logs to disk.
+- `windows-purge-legacy-ukm-database.patch`: Deletes any leftover local UKM database files in the background.
+- `windows-disable-third-party-origin-trials.patch`: Blocks third-party websites from quietly opting you into experimental features (Origin Trials), and filters out risky experimental, AI, and fingerprinting trials from first-party sites too.
+- `windows-disable-additional-web-apis.patch`: Turns off or hides several invasive, AI-related, or hardware-access web features by default (such as WebXR, WebUSB, WebHID, Serial, FedCM, FetchLater, Private State Tokens, foldable screen posture, on-device AI prompt/summarization/embedding APIs, built-in translation and language detection, speech recognition extras, and scroll-to-text links).
+- `windows-template-url-prefix-lookup.patch`: Makes address-bar search keyword matching slightly faster under the hood.
+- `windows-use-bundled-hyphenation-data.patch`: Uses bundled offline hyphenation dictionaries instead of downloading them from Google.
+
+### 1.3 Build & Packaging Fixes (Behind the Scenes)
+These patches do not add or remove user-facing features; they only help the browser compile and package cleanly on Linux for Windows.
+- `windows-compile-mini-installer.patch`: Lets the Windows installer build without Windows Event Log files.
+- `windows-disable-reorder-fix-linking.patch`: Skips a post-build import-reordering step so cross-platform linking succeeds.
+- `windows-disable-clang-version-check.patch`: Allows building with a custom LLVM compiler version.
+- `windows-no-unknown-warnings.patch`: Hides harmless unknown-option compiler warnings during the build.
+- `windows-fix-python.patch`: Uses the system `python3` during builds instead of Google's bundled Python path.
+- `windows-fix-files-cfg-case.patch`: Fixes the letter casing of `d3dcompiler_47.dll` so packaging works on case-sensitive Linux filesystems.
+- `windows-fix-missing-includes.patch`: Adds missing header references needed for XML/XSLT code to compile.
+- `windows-fix-remove-unused-preferences-fields.patch`: Removes a leftover unused policy setting reference that breaks compilation.
+- `windows-fix-building-without-safebrowsing.patch`: Keeps Windows builds working cleanly with Google Safe Browsing disabled.
+- `windows-fix-building-with-rust.patch`: Fixes compatibility issues when compiling Rust components for Windows on Linux.
+- `windows-fix-rust-toolchain-compat.patch`: Adjusts Rust library and tool settings so the custom toolchain builds properly.
+- `windows-fix-complex-builtins.patch`: Supplies missing complex-number math helpers required by Windows Clang builds.
+- `windows-fix-typescript-lib-dom.patch`: Applies Chromium's TypeScript type adjustments so web interface files compile without errors.
+- `windows-fix-v8-snapshot-toolchain-linux-win-arm64.patch`: Fixes toolchain selection when cross-compiling the ARM64 Windows version on Linux.
 
 ## 2. Curated Brave Patches (`patches/brave/`)
 
-### 2.1 Resource De-bloating & AI Pruning
-- `disable-web-platform-ai.patch`: Disables web platform AI APIs to prevent websites from downloading or executing on-device language models.
-- `consolidated-features-overrides.patch`: Disables preloading/prewarm/prerender, Optimization Guide, Passage Embeddings, Segmentation Platform, Compose, Glic private API, DevTools AI flags, SCT auditing, PWA navigation capturing, mic/cam autoplay bypass, and tab hover card thumbnail previews.
-- `kill-profile-reset-report-uploader.patch`: Stops sending diagnostic telemetry reports to Google when resetting browser profiles.
-- `chrome-browser-media-webrtc-webrtc_event_log_uploader.cc.patch` & `chrome-browser-media-webrtc-webrtc_log_uploader.cc.patch`: Blocks WebRTC event and diagnostic log uploads to Google servers and cleans up local dump files.
-- `third_party-blink-renderer-platform-runtime_enabled_features.json5.patch`: Disables JS Self-Profiling (`ProfilerAPI`), extension script tracking (`ExtensionScriptTagging`), and renderer-side Speculation Rules pre-rendering (`Prerender2`).
-- `chrome-browser-glic-public-features.cc.patch` & `chrome-browser-glic-public-glic_enabling.cc.patch`: Disables Glic text selection context menus and hard-codes global criteria checks to return false.
-- `chrome-browser-optimization_guide-chrome_browser_main_extra_parts_optimization_guide.cc.patch`: Prevents creation of OptimizationGuideGlobalState during browser startup.
-- `components-optimization_guide-core-delivery-prediction_model_component_configs.cc.patch`: Disables optimization guide prediction model component delivery.
-- `chrome-browser-predictors-loading_predictor_config.cc.patch`: Hard-disables loading predictor database and worker thread initialization.
-- `chrome-browser-component_updater-trust_token_key_commitments_component_installer.cc.patch`: Disables registration of Trust Token Key Commitments component installer.
-- `chrome-browser-ui-hats-hats_service_desktop.cc.patch`: Blocks Happiness Tracking Surveys (HaTS) desktop launch checks.
-- `chrome-common-profiler-thread_profiler_configuration.cc.patch`: Completely disables background thread sampling profiler data collection.
-- `components-heap_profiling-in_process-heap_profiler_parameters.cc.patch`: Disables in-process heap profiling metrics reporting.
-- `components-history_clusters-core-features.cc.patch`: Disables Journeys images and navigation context clustering.
+### 2.1 Less Bloat, Fewer Background Tasks, Less AI
+- `disable-web-platform-ai.patch`: Turns off built-in browser AI APIs so websites cannot download or run local language models.
+- `consolidated-features-overrides.patch`: Disables a batch of background and promotional features, including speculative preloading/prerendering, Optimization Guide, Compose, Glic, DevTools AI, tab hover thumbnails, rich omnibox suggestions, extra commerce updates, Privacy Sandbox enforcement, and history clustering helpers.
+- `kill-profile-reset-report-uploader.patch`: Stops sending diagnostic reports to Google when you reset a browser profile.
+- `chrome-browser-media-webrtc-webrtc_event_log_uploader.cc.patch`: Blocks uploading WebRTC call/event logs to Google servers.
+- `chrome-browser-media-webrtc-webrtc_log_uploader.cc.patch`: Stops uploading WebRTC text logs and deletes leftover local call-dump files.
+- `third_party-blink-renderer-platform-runtime_enabled_features.json5.patch`: Disables JavaScript self-profiling, extension script tagging, speculative prerendering, and the experimental Controlled Frame feature.
+- `chrome-browser-optimization_guide-chrome_browser_main_extra_parts_optimization_guide.cc.patch`: Stops Google's Optimization Guide service from starting up with the browser.
+- `components-optimization_guide-core-delivery-prediction_model_component_configs.cc.patch`: Stops downloading Optimization Guide prediction models in the background.
+- `chrome-browser-predictors-loading_predictor_config.cc.patch`: Disables the background page-loading predictor database and its worker thread.
+- `chrome-browser-ui-hats-hats_service_desktop.cc.patch`: Turns off Google's "Happiness Tracking" user survey popups.
+- `chrome-common-profiler-thread_profiler_configuration.cc.patch`: Disables background performance profiling collection.
+- `components-heap_profiling-in_process-heap_profiler_parameters.cc.patch`: Disables background memory profiling reports.
 
-### 2.2 System Security & Process Hardening
-- `crashpad-prune-win-environment-block.patch`: Strips system environment variables from Windows crash minidumps to avoid leaking sensitive tokens and user data.
-- `fsa-restrict-to-opfs.patch`: Restricts the File System Access API to the Origin Private File System sandbox by blocking host file and directory pickers in `ChooseEntries` and rejecting move/rename operations outside the OPFS sandbox.
-- `defer-permission-prompts-to-load.patch`: Defers permission prompts until pages finish loading to prevent clickjacking and accidental authorizations.
-- `content-browser-background_fetch-background_fetch_delegate_proxy.cc.patch`: Blocks Background Fetch API requests in Off-the-Record (Incognito) sessions to prevent first-party and cross-site cookie leakage.
-- `components-password_manager-core-browser-password_form_filling.cc.patch`: Forces `wait_for_username = true` so saved passwords require explicit interaction before autofilling, preventing hidden forms from harvesting credentials.
-- `chrome-browser-external_protocol-external_protocol_handler.cc.patch`: Removes special privilege bypass for `mailto:` protocol to require user confirmation before launching external mail handlers.
-- `components-privacy_sandbox-privacy_sandbox_features.cc.patch`: Disables Privacy Sandbox attestations check and enforcement.
-- `services-device-public-cpp-device_features.cc.patch`: Enables the Allow/Ask/Block three-state permission model for Generic Sensors.
-- `components-password_manager-core-browser-features-password_features.cc.patch`: Disables on-device password encryption metrics reporting.
-- `components-one_time_tokens-core-common-one_time_token_features.cc.patch`: Disables Gmail OTP retrieval service in Autofill.
-- `third_party-blink-common-features.cc.patch`: Disables eager and moderate viewport heuristics preloading.
-- `chrome-browser-enterprise-data_protection-data_protection_features.cc.patch`: Disables enterprise forced download to cloud default feature.
-- `chrome-browser-default_browser-default_browser_features.cc.patch`: Disables default browser prompt surfaces.
-- `components-autofill-core-browser-studies-autofill_experiments.cc.patch`: Hard-disables credit card upload to Google Payments.
-- `chrome-browser-autofill-autofill_image_fetcher_factory.cc.patch`: Returns nullptr for AutofillImageFetcher to prevent remote fetching of credit card and merchant issuer icons.
+### 2.2 Security & Privacy Protections
+- `crashpad-prune-win-environment-block.patch`: Strips Windows environment variables from crash reports so secrets or tokens aren't accidentally included.
+- `fsa-restrict-to-opfs.patch`: Prevents websites from using the File System Access API to browse or modify your real folders, limiting it to the site's private browser storage.
+- `defer-permission-prompts-to-load.patch`: Waits until a page finishes loading before showing permission popups, helping prevent accidental clicks.
+- `content-browser-background_fetch-background_fetch_delegate_proxy.cc.patch`: Blocks Background Fetch requests in Incognito mode to prevent cookie leaks.
+- `components-password_manager-core-browser-password_form_filling.cc.patch`: Requires you to click or interact before saved passwords autofill, so hidden forms cannot silently steal them.
+- `chrome-browser-external_protocol-external_protocol_handler.cc.patch`: Asks for confirmation before letting a website open your mail app via `mailto:` links.
+- `services-device-public-cpp-device_features.cc.patch`: Adds clear Allow / Ask / Block controls for motion and device sensor permissions.
+- `components-password_manager-core-browser-features-password_features.cc.patch`: Disables metrics reporting for on-device password encryption.
+- `components-one_time_tokens-core-common-one_time_token_features.cc.patch`: Disables autofill's Gmail one-time-code fetching service.
+- `third_party-blink-common-features.cc.patch`: Stops webpages from eagerly preloading links before you click them.
+- `chrome-browser-enterprise-data_protection-data_protection_features.cc.patch`: Disables an enterprise default that forces downloads to cloud storage.
+- `chrome-browser-default_browser-default_browser_features.cc.patch`: Disables built-in default-browser nag prompts.
+- `components-autofill-core-browser-studies-autofill_experiments.cc.patch`: Blocks uploading saved credit cards to Google Payments.
+- `chrome-browser-autofill-autofill_image_fetcher_factory.cc.patch`: Stops fetching remote credit card and merchant icons in Autofill.
+- `chrome-browser-extensions-api-webrtc_logging_private-webrtc_logging_private_api.cc.patch`: Blocks extensions from accessing tabs to capture WebRTC logs or call dumps.
 
-### 2.3 Tab Management & Desktop Ergonomics
-- `tab-close-button-threshold.patch`: Lowers the tab close button minimum width threshold to 55px across tab views so close buttons remain visible on narrower inactive tabs.
-- `pip-allow-full-window-size.patch`: Removes the maximum size limit on Picture-in-Picture windows, allowing arbitrary resizing across the screen.
-- `download-context-menu-actions.patch`: Adds "Copy Download Link", "Remove from list", and "Delete local file" options to download menus and quick actions.
-- `suppress-undo-tab-close-toast.patch`: Suppresses the pinned-tab close confirmation toast (`ToastId::kClosePinnedTab`) so pinned tabs close immediately without the confirmation popup.
-- `hide-cookie-controls-location-bar-icon.patch`: Hides the third-party cookie blocking icon from the address bar to reduce visual clutter.
-- `disable-global-signin-promos.patch`: Disables the Windows `kFirstRunDesktopRefresh` first-run sign-in prompt feature by default.
-- `chrome-browser-ui-tabs-recent_tabs_sub_menu_model.cc.patch`: Removes Google sign-in promotional items from the recent tabs submenu when signed out.
-- `chrome-browser-ui-webui-theme_source.cc.patch`: Adds null-check protection for ThemeService in `ThemeSource::SendColorsCss` to prevent crashes in SystemProfile and Profile Picker.
-- `ui-gfx-image-image_skia.cc.patch`: Returns original image rep if `skia::ImageOperations::Resize` yields empty bitmap (`drawsNothing()`) to avoid downstream crashes.
-- `components-omnibox-browser-omnibox_popup_selection.cc.patch`: Hides thumbs up/down feedback button focus states in Omnibox HistoryEmbeddings matches.
-- `chrome-browser-signin-signin_promo_util.cc.patch`: Bypasses BatchUploadService queries in profile menu avatar button promo info.
+### 2.3 Tabs & Everyday Usability
+- `tab-close-button-threshold.patch`: Keeps the close (`×`) button visible even on narrower inactive tabs.
+- `pip-allow-full-window-size.patch`: Lets you resize Picture-in-Picture video windows as large as you want.
+- `download-context-menu-actions.patch`: Adds "Copy Download Link", "Remove from list", and "Delete local file" actions to downloads.
+- `suppress-undo-tab-close-toast.patch`: Lets pinned tabs close immediately without a confirmation popup.
+- `chrome-browser-ui-toasts-toast_controller.cc.patch`: Hides minor pop-up banners for link copied, image copied, and added to reading list.
+- `chrome-browser-ui-omnibox-omnibox_controller.cc.patch`: Stops the address bar from prefetching search suggestions in the background.
+- `disable-global-signin-promos.patch`: Turns off the refreshed Windows first-run sign-in prompt.
+- `chrome-browser-ui-tabs-recent_tabs_sub_menu_model.cc.patch`: Removes Google sign-in ads from the Recent Tabs menu when signed out.
+- `chrome-browser-ui-webui-theme_source.cc.patch`: Fixes a potential crash in the Profile Picker when theme data isn't ready yet.
+- `ui-gfx-image-image_skia.cc.patch`: Fixes a potential crash when resizing an empty image.
+- `components-omnibox-browser-omnibox_popup_selection.cc.patch`: Hides thumbs up/down feedback button focus highlights in address bar history suggestions.
+- `chrome-browser-signin-signin_promo_util.cc.patch`: Skips unnecessary Google upload-service checks when showing the profile button menu.
 
 ## 3. Curated Helium Patches (`patches/helium/`)
 
-### 3.1 Memory Conservation & Cold Startup Acceleration
-- `memory-saving-by-default.patch`: Enables Memory Saver by default to discard idle background tabs automatically.
-- `lazy-session-restore.patch`: Loads only the active tab on startup session restore, keeping background tabs unloaded until clicked.
-- `infinite-tab-freezing.patch`: Keeps idle background tabs frozen indefinitely without periodic background wakeups.
-- `hibernate-tab-context-menu.patch`: Adds a "Hibernate Tab" option to the tab context menu to manually discard individual tabs and reclaim memory.
-- `prioritize-platform-policy-loading.patch`: Prioritizes enterprise and platform policy loading over background tasks to prevent startup race conditions.
-- `tab-favicon-retention.patch`: Retains previous favicons during navigation and session restores to prevent blank favicon flickering.
-- `tab-icon.patch`: Applies a grayscale filter to hibernated tabs to visually distinguish active and discarded tabs.
+### 3.1 Lower Memory Use & Faster Startup
+- `memory-saving-by-default.patch`: Turns on Memory Saver by default so idle background tabs automatically free RAM.
+- `lazy-session-restore.patch`: On startup, loads only the tab you are looking at; other restored tabs wait until you click them.
+- `infinite-tab-freezing.patch`: Keeps idle background tabs frozen instead of waking them up periodically.
+- `hibernate-tab-context-menu.patch`: Adds a "Hibernate Tab" option to a tab's right-click menu so you can free its memory manually.
+- `prioritize-platform-policy-loading.patch`: Loads browser policies earlier during startup to avoid timing glitches.
+- `tab-favicon-retention.patch`: Keeps each tab's icon visible while pages reload or sessions restore instead of flashing blank.
+- `tab-icon.patch`: Turns hibernated tab icons grayscale so you can tell at a glance which tabs are sleeping.
 
-### 3.2 Display Energy Efficiency & Subpixel Rendering
-- `add-low-power-framerate-flag.patch`: Adds a flag to cap rendering framerate, saving battery on high-refresh-rate displays.
-- `dont-antialias-rects.patch`: Fixes subtle seam lines and subpixel jitter under fractional Windows display scaling (125%, 150%).
-- `disable-ink-ripple-effect.patch`: Removes the Material Design ink ripple click animation for snappier UI feedback.
-- `fix-windows-ui-position.patch`: Corrects top padding coordinate alignment for the tab strip and window caption on Windows.
-- `generate-standard-qr-codes.patch`: Replaces custom dino-centered QR codes with standard high-contrast black-and-white QR codes for reliable scanning.
-- `exclusive-access-bubble.patch`: Speeds up fullscreen notification animations and applies cleaner styling.
-- `square-interstitial-buttons.patch`: Applies modern rounded button styling to security warning pages.
-- `toolbar-window-frame-hit-test.patch`: Allows clicking and dragging the window from empty non-interactive areas in the top toolbar.
-- `remove-toolbar-dividers.patch`: Removes redundant vertical dividers between extension icons and pinned toolbar items.
-- `improve-flags-webui.patch`: Improves `chrome://flags` search box styling and highlights modified flags.
-- `status-bubble.patch`: Redesigns the bottom-left URL status bubble into a modern floating capsule with 16px rounded corners, subtle drop shadow, and 8px floating margins.
-- `toast.patch`: Compacts notification toasts to an 8px rounded container with smooth scaling animations to minimize viewport occlusion.
-- `bookmark-button-bg-fix.patch`: Restores classic 6px rounded rectangle hover highlights on bookmark bar buttons.
+### 3.2 Visual Polish & Display
+- `add-low-power-framerate-flag.patch`: Adds a flag to cap frame rate and save battery on high-refresh-rate screens.
+- `dont-antialias-rects.patch`: Fixes faint seam lines and shimmering under Windows display scaling (like 125% or 150%).
+- `disable-ink-ripple-effect.patch`: Removes button click ripple animations so the interface feels snappier.
+- `fix-windows-ui-position.patch`: Fixes top spacing alignment for tabs and window controls on Windows.
+- `generate-standard-qr-codes.patch`: Generates clean, high-contrast black-and-white QR codes without the dinosaur icon in the middle.
+- `exclusive-access-bubble.patch`: Speeds up the fullscreen notification animation and gives it a cleaner look.
+- `square-interstitial-buttons.patch`: Gives security warning page buttons a cleaner rounded style.
+- `toolbar-window-frame-hit-test.patch`: Lets you drag the browser window from empty spaces on the toolbar.
+- `remove-toolbar-dividers.patch`: Removes extra vertical divider lines between extension icons and toolbar buttons.
+- `improve-flags-webui.patch`: Improves the search box on `chrome://flags` and highlights settings you changed.
+- `status-bubble.patch`: Redesigns the bottom-left link preview popup into a compact rounded floating pill.
+- `toast.patch`: Makes small notification popups more compact so they cover less of the page.
+- `bookmark-button-bg-fix.patch`: Restores classic rounded hover highlights on bookmark bar buttons.
 
-### 3.3 Privacy, Degoogling & Network Layer Hardening
-- `crash-reporter-privacy-tweaks.patch`: Disables Crashpad automatic uploads, zeroes client UUID, limits crash dump sizes, and strips sensitive values from command-line crash annotations.
-- `remove-history-sync-promo.patch`: Removes the sign-in and sync promotional banner from the `chrome://history` page.
-- `clear-browsing-data-popup.patch`: Removes the Google account data management link from the Clear Browsing Data dialog and defaults data types to expanded.
-- `disable-history-clusters.patch`: Disables History Clusters (Journeys) grouping and background analysis.
-- `split-clienthello.patch`: Randomly splits TLS ClientHello packets to resist TLS fingerprinting and SNI-based blocking.
-- `spoof-chrome-ua-brand.patch`: Forces the `"Google Chrome"` brand token in User-Agent Client Hints brand lists across non-branded builds (AUD-26).
-- `unbreak-chromium-link.patch`: Splits the `kChromiumProjectURL` string literal so domain substitution leaves the About dialog Chromium link intact at runtime.
-- `remove-results-help-link.patch`: Removes the "Google Chrome help" link shown when settings search returns no results.
-- `fix-page-names.patch`: Replaces Chromium/Google-branded history menu and people page titles with the generic localized "History" and "Profiles" strings.
-- `fix-text-on-cookies-page.patch`: Uses a dedicated localized message with an `example.com` sample domain for the third-party cookies exception description so domain substitution leaves the text readable.
-- `remove-safety-hub-entry-points.patch`: Removes the remaining Safety Hub entry-point views from the Privacy page HTML and the Safety Hub button and heading from the site settings page HTML.
-- `clean-omnibox-suggestions.patch`: Removes password, card, address, sync, safety-check, translate, tips, Google Workspace, account, and privacy Omnibox pedal suggestions.
-- `ridiculous-google-compat-exceptions.patch`: Preserves hardcoded Google/YouTube/Gstatic domain strings for DBSC and legacy WebAuthn AppID compatibility exceptions against domain substitution (AUD-26).
-- `degoogle-context-menu.patch`: Strips Google, AI, Live Caption, Translate, and Reading Mode items from context menus, and removes Autofill, Reading List, Spellcheck service toggle, Media Router, Send Tab to Self, QR generator, and simplified page menu items.
-- `fix-instance-id-stuck.patch`: Prevents task queues from hanging when Google Cloud Messaging is unavailable or blocked.
-- `omnibox-default-search-icon.patch`: Replaces dynamically fetched search engine icons with a static privacy search icon.
-- `break-favicons.patch`: Strips remote search engine favicon URLs to prevent background network pings on startup.
-- `remove-unused-ai-resources.patch`: Prunes unused side-panel AI and feature assets from packaged resource bundles to reduce install size.
-- `remove-unused-ntp-resources.patch`: Disables the NTP Microsoft Authentication module and prunes MSAL icon/script resources and the eager composebox bundle registration from the new tab page.
-- `remove-experimental-webui.patch`: Disables experimental WebUI popups and prunes unused WebUI resource bundles.
+### 3.3 Privacy, Removing Google Services & Network Hardening
+- `crash-reporter-privacy-tweaks.patch`: Stops automatic crash uploads, clears the crash client ID, caps crash file size, and strips sensitive command-line values from crash info.
+- `remove-history-sync-promo.patch`: Removes the sign-in and sync banner from the History page (`chrome://history`).
+- `clear-browsing-data-popup.patch`: Removes the Google Account link from the Clear Browsing Data dialog and expands data choices by default.
+- `disable-history-clusters.patch`: Turns off History Clusters (Journeys) grouping and background analysis.
+- `split-clienthello.patch`: Splits initial TLS handshake packets into smaller pieces to help resist basic network fingerprinting and SNI filtering.
+- `unbreak-chromium-link.patch`: Keeps the Chromium project link on the About page working properly.
+- `remove-results-help-link.patch`: Removes the "Google Chrome help" link shown when a settings search finds no results.
+- `fix-page-names.patch`: Uses generic "History" and "Profiles" titles instead of Google/Chromium branding.
+- `fix-text-on-cookies-page.patch`: Cleans up the example domain text on the third-party cookies settings page so it stays readable.
+- `remove-safety-hub-entry-points.patch`: Removes leftover Safety Hub sections from the Privacy and Site Settings pages.
+- `clean-omnibox-suggestions.patch`: Removes shortcut cards for passwords, cards, addresses, sync, safety checks, translate, tips, and Google Workspace from the address bar.
+- `ridiculous-google-compat-exceptions.patch`: Preserves a few hardcoded Google/YouTube domain checks needed for compatibility (such as legacy WebAuthn logins).
+- `degoogle-context-menu.patch`: Removes Google, AI, Live Caption, Translate, Reading Mode, Reading List, Send Tab to Self, QR code, and similar clutter from right-click menus.
+- `fix-instance-id-stuck.patch`: Prevents internal tasks from getting stuck when Google Cloud Messaging is unreachable.
+- `omnibox-default-search-icon.patch`: Uses a simple built-in search icon instead of downloading search engine icons.
+- `break-favicons.patch`: Stops sending startup network requests to fetch default search engine icons.
+- `remove-unused-ai-resources.patch`: Strips unused AI side-panel assets from the package to keep install size smaller.
+- `remove-unused-ntp-resources.patch`: Removes unused Microsoft sign-in and compose-box assets from the New Tab page.
+- `remove-experimental-webui.patch`: Turns off experimental web-based popups and removes unused UI assets.
 
-### 3.4 Ergonomics & Web Content Control
-- `force-paste-action.patch`: Forces paste operations to work in input fields that attempt to block clipboard pasting.
-- `close-tabs-to-left.patch`: Adds a "Close tabs to the left" option to the tab context menu.
-- `open-new-tabs-next-to-active-tab-option.patch`: Adds an option to open new tabs directly next to the active tab rather than at the end of the strip.
-- `disable-user-education-nags.patch`: Suppresses feature tutorial popups, prompts, and promo bubbles.
-- `disable-outdated-build-detector.patch`: Disables the yellow "Chrome is out of date" top warning banner.
-- `disable-annoying-infobars.patch`: Removes the PDF viewing infobar and startup foreground infobars.
-- `disable-fedcm-bubble.patch`: Disables FedCM third-party account selection prompt bubbles.
-- `add-more-zoom-presets.patch`: Adds finer page zoom percentage increments.
-- `center-window-on-launch.patch`: Centers the browser window on the screen on its first launch.
-- `hide-page-actions-flag.patch`: Adds a flag to hide page action icons in the location bar.
-- `hide-pip-live-caption-button.patch` & `disable-live-caption-completely.patch`: Hides the Live Caption button in Picture-in-Picture windows and disables the Live Caption background service.
-- `disable-non-standard-auth-features.patch`: Disables non-standard web authentication extensions.
-- `remove-dead-toolbar-actions.patch`: Removes defunct Google toolbar actions and side-panel entrypoints (Passwords, Lens, etc.).
-- `remove-reading-list-from-app-menu.patch`: Removes Reading List from the primary bookmarks menu.
-- `remove-dead-profile-actions.patch`: Removes Google account and sync management shortcuts from the profile menu.
-- `clean-up-installed-extension-bubble.patch`: Strips promotional text and extra links from the post-installation dialog.
-- `disable-tab-group-editor-footer.patch`: Disables the educational footer text in tab group editor bubbles.
-- `bookmark-open-all-confirmation-flag.patch`: Prompts for confirmation when opening 15 or more bookmarks simultaneously.
-- `add-default-browser-reject-button.patch`: Adds a permanent "Don't ask again" button to the default browser prompt.
-- `remove-devtools-annoyances.patch`: Removes AI promotional banners, feedback surveys, and Google account sync sections from DevTools.
-- `disable-side-panel-flyover.patch`: Uses continuous frame resizing for side-panel animations to eliminate jerky layout reflows on Windows.
-- `simplify-side-panel-position.patch`: Disables experimental ContextualTasks panels and simplifies side-panel alignment to a straightforward left/right radio setting.
-- `fix-tab-sync-unreached-error.patch`: Removes redundant tab selection sync checks when closing tabs in saved tab groups, preventing potential main process crashes.
-- `enable-screenshots.patch`: Enables the desktop sharing-hub screenshot feature by default while keeping the upstream `chrome_screenshot` file naming.
-- `bundle-elevation-service.patch`: Makes the Windows mini-installer depend on and package `elevation_service.exe` for system-level installs.
-- `bundle-hyphenation-data.patch`: Adds the built `hyphen-data/*` dictionary directory to the Windows mini-installer archive and file manifest for offline dictionary distribution.
+### 3.4 Convenience & Control
+- `force-paste-action.patch`: Lets you paste into text boxes on websites that try to block pasting.
+- `close-tabs-to-left.patch`: Adds a "Close tabs to the left" item to the tab right-click menu.
+- `open-new-tabs-next-to-active-tab-option.patch`: Adds an option to open new tabs right next to your current tab instead of at the end.
+- `disable-user-education-nags.patch`: Hides feature tour popups, tips, and promo bubbles.
+- `disable-outdated-build-detector.patch`: Removes the yellow "out of date" warning banner.
+- `disable-annoying-infobars.patch`: Hides the PDF banner and other intrusive startup bars.
+- `disable-fedcm-bubble.patch`: Suppresses third-party "Sign in with..." account picker popups (FedCM).
+- `add-more-zoom-presets.patch`: Adds extra zoom percentage steps for finer page scaling.
+- `center-window-on-launch.patch`: Opens the browser centered on your screen on first launch.
+- `hide-page-actions-flag.patch`: Adds a flag to hide extra action icons inside the address bar.
+- `hide-pip-live-caption-button.patch`: Hides the Live Caption button inside Picture-in-Picture windows.
+- `disable-live-caption-completely.patch`: Turns off the Live Caption feature and its background service entirely.
+- `disable-non-standard-auth-features.patch`: Disables non-standard web login and credential features (email verification protocol, digital credentials, and SMS WebOTP).
+- `remove-dead-toolbar-actions.patch`: Removes unused Google toolbar and side-panel shortcuts (such as Lens and Passwords shortcuts).
+- `remove-reading-list-from-app-menu.patch`: Removes Reading List from the bookmarks menu.
+- `remove-dead-profile-actions.patch`: Removes Google account and sync shortcuts from the profile menu.
+- `clean-up-installed-extension-bubble.patch`: Simplifies the popup shown after installing an extension.
+- `disable-tab-group-editor-footer.patch`: Removes tutorial text from the tab group editor popup.
+- `bookmark-open-all-confirmation-flag.patch`: Asks for confirmation before opening 15 or more bookmarks at once.
+- `add-default-browser-reject-button.patch`: Adds a "Don't ask again" button to the default browser prompt.
+- `remove-devtools-annoyances.patch`: Removes AI promos, feedback surveys, and Google sync sections from Developer Tools.
+- `disable-side-panel-flyover.patch`: Uses smoother side-panel resizing on Windows to avoid choppy page jumps.
+- `simplify-side-panel-position.patch`: Removes experimental contextual panels and simplifies side-panel placement to a plain Left / Right choice.
+- `fix-tab-sync-unreached-error.patch`: Fixes a crash that could happen when closing tabs inside saved tab groups.
+- `enable-screenshots.patch`: Turns on the built-in screenshot tool by default.
+- `bundle-elevation-service.patch`: Includes Windows' helper elevation service in the installer for system-wide installs.
+- `bundle-hyphenation-data.patch`: Bundles offline hyphenation dictionaries inside the installer.
 
 ## 4. Curated Cromite Patches (`patches/cromite/`)
 
-### 4.1 Anti-Fingerprinting & Hardware Masking
-- `Fonts-fingerprinting-mitigation.patch`: Restricts local font enumeration to mitigate font-based tracking.
-- `Media-fingerprinting-mitigations.patch`: Restricts video decoder capability probing in WebCodecs to prevent hardware codec fingerprinting.
-- `Reduce-input-capability-fingerprinting-through-normalization.patch`: Normalizes reported mouse, pen, and touch capabilities to reduce device diversity.
-- `Prevent-mouse-wheel-fingerprinting-on-Windows.patch`: Normalizes Windows mouse wheel tick delta to `+1` / `-1` to eliminate high-entropy hardware scroll wheel fingerprinting.
-- `PublicKeyCredential-fingerprinting-mitigations.patch`: Masks Windows Hello biometric availability and checks permissions before background BLE device discovery.
-- `Disable-support-for-pointer-device-id.patch`: Disables stylus pen device ID reporting.
-- `Keyboard-protection-flag.patch`: Adds a flag to block websites from querying physical keyboard layout mappings.
-- `Set-caret-blink-interval-to-default.patch`: Uses a fixed caret blink interval to prevent cursor timing fingerprinting.
-- `Disable-Posture-API.patch` & `Disable-Viewport-Segments.patch`: Disables foldable screen posture and viewport segment APIs.
-- `Disable-idle-detection.patch`: Disables the Blink Idle Detection API to prevent user activity tracking.
-- `Disable-visited-pseudo-class.patch`: Prevents querying CSS `:visited` styles for browsing history sniffing.
-- `Disable-css-preferred-text-scale.patch`, `Disable-prefers-reduced-transparency-media-query.patch` & `Disable-CSSDynamicRangeLimit.patch`: Disables non-essential CSS media queries used for browser fingerprinting.
-- `Add-a-flag-to-disable-GamePad-API.patch`: Adds a flag to disable the Gamepad API.
-- `Disable-Web-Bluetooth-by-default-in-desktop-platforms.patch`: Disables Web Bluetooth by default on desktop platforms.
-- `Partition-MediaDeviceId-by-default.patch`: Hides video input device enumeration results on desktop until browser media permission is granted.
-- `Override-Navigator-Language.patch`: Allows overriding `navigator.language` to mask the real system locale.
+### 4.1 Anti-Fingerprinting
+- `Fonts-fingerprinting-mitigation.patch`: Limits which local fonts websites can detect.
+- `Media-fingerprinting-mitigations.patch`: Limits video hardware/codec checks websites can run to identify your device.
+- `Reduce-input-capability-fingerprinting-through-normalization.patch`: Reports more generic mouse, pen, and touch details so devices look more alike.
+- `Disable-support-for-pointer-device-id.patch`: Stops websites from seeing unique stylus pen IDs.
+- `Keyboard-protection-flag.patch`: Adds a flag to stop websites from reading your physical keyboard layout.
+- `Set-caret-blink-interval-to-default.patch`: Uses a standard text-cursor blink speed so websites cannot use it as a fingerprint.
+- `Disable-Viewport-Segments.patch`: Hides a foldable-screen layout feature from ordinary websites.
+- `Disable-idle-detection.patch`: Stops websites from detecting when you step away from your computer.
+- `Disable-visited-pseudo-class.patch`: Stops websites from probing CSS styling to guess which links you have visited.
+- `Disable-css-preferred-text-scale.patch`: Hides your preferred text-scaling setting from websites via CSS.
+- `Disable-prefers-reduced-transparency-media-query.patch`: Hides your reduced-transparency accessibility preference from websites.
+- `Disable-CSSDynamicRangeLimit.patch`: Keeps a newer display dynamic-range CSS feature hidden from ordinary websites.
+- `Add-a-flag-to-disable-GamePad-API.patch`: Adds a flag to disable game controller access on websites.
+- `Disable-Web-Bluetooth-by-default-in-desktop-platforms.patch`: Turns off Bluetooth access for websites by default on desktop.
+- `Partition-MediaDeviceId-by-default.patch`: Hides your camera list until you actually grant media permission.
+- `Override-Navigator-Language.patch`: Lets you report a different browser language to mask your real system language.
 
-### 4.2 Resource Teardown & Isolation
-- `Immediately-destroy-shared-workers-when-closing-the-page.patch`: Shuts down Shared Workers as soon as the last connected page closes, freeing memory immediately.
-- `Keep-ComputePressure-disabled.patch`: Keeps the Compute Pressure API disabled so websites cannot poll CPU load states.
-- `Keep-disabled-CpuPerformance.patch`: Disables the CPU performance benchmarking API.
-- `Keep-disabled-FetchLaterAPI.patch`: Disables the `fetchLater()` API to stop pages from scheduling delayed network requests after being closed.
-- `Lock-Profile-Cookie-Database.patch`: Acquires an exclusive lock on the active cookie database to prevent external processes from reading session cookies.
-- `Remove-window-name-on-cross-origin-navigation.patch`: Clears `window.name` on cross-origin navigations to break cross-site tracking via window properties.
-- `Clear-CORS-Preflight-Cache-on-clearing-data.patch`: Clears the CORS preflight cache whenever browsing data is deleted.
-- `Disable-Service-and-Shared-workers-on-3P-iframe.patch`: Blocks Service Workers and Shared Workers inside third-party iframes.
-- `Disable-text-fragments-by-default.patch`: Disables Scroll-to-Text Fragments (`#:~:text=`) by default to prevent cross-origin sensitive text side-channel probing.
+### 4.2 Cleanup & Site Isolation
+- `Immediately-destroy-shared-workers-when-closing-the-page.patch`: Stops background shared-worker scripts as soon as you close the page using them, freeing memory right away.
+- `Keep-ComputePressure-disabled.patch`: Keeps the API that lets websites watch your CPU load turned off.
+- `Keep-disabled-CpuPerformance.patch`: Keeps the API that lets websites benchmark your CPU turned off.
+- `Lock-Profile-Cookie-Database.patch`: Locks the active cookie database so other programs on your PC cannot easily read your live session cookies.
+- `Remove-window-name-on-cross-origin-navigation.patch`: Clears hidden `window.name` data when you move to a different website, blocking a common tracking trick.
+- `Clear-CORS-Preflight-Cache-on-clearing-data.patch`: Also clears cached cross-site permission checks whenever you clear browsing data.
+- `Disable-Service-and-Shared-workers-on-3P-iframe.patch`: Blocks background worker scripts inside embedded third-party frames.
 
-### 4.3 Network & Protocol Hardening
-- `Reduce-HTTP-headers-in-DoH-requests-to-bare-minimum.patch`: Strips non-essential HTTP headers from DNS-over-HTTPS (DoH) queries.
-- `Replace-DoH-probe-domain-with-RIPE-domain.patch`: Replaces the default Google DoH probe domain (`www.gstatic.com`) with `example.com`.
-- `Disable-requests-for-single-word-Omnibar-searches.patch`: Stops single-word omnibox queries from triggering local intranet DNS lookups.
-- `Enable-Global-Privacy-Control.patch`: Sends `Sec-GPC: 1` on web requests and sets `navigator.globalPrivacyControl` to `true`.
-- `Remove-auth-header-upon-cross-origin-redirect.patch`: Strips the `Authorization` header on cross-origin HTTP redirects to avoid credential leakage.
-- `Disable-TLS-resumption.patch`: Disables TLS 1.2/1.3 session tickets and session caching to prevent long-lived cross-network tracking without cookies.
-- `Enable-Do-Not-Track-by-default.patch`: Enables the `DNT: 1` header by default alongside existing Global Privacy Control protection.
+### 4.3 Network Privacy
+- `Reduce-HTTP-headers-in-DoH-requests-to-bare-minimum.patch`: Sends only essential headers in encrypted DNS (DoH) requests.
+- `Replace-DoH-probe-domain-with-RIPE-domain.patch`: Checks encrypted DNS connectivity using `example.com` instead of Google's `www.gstatic.com`.
+- `Disable-requests-for-single-word-Omnibar-searches.patch`: Stops single-word searches in the address bar from sending accidental local network lookups.
+- `Enable-Global-Privacy-Control.patch`: Automatically sends the "do not sell or share my data" Global Privacy Control signal to websites.
+- `Remove-auth-header-upon-cross-origin-redirect.patch`: Removes login credentials from headers when a website redirects you to a different domain.
+- `Enable-Do-Not-Track-by-default.patch`: Sends the "Do Not Track" request header by default alongside Global Privacy Control.
 
-### 4.4 Windows Ecosystem & Compatibility Support
-- `Override-the-MV2-deprecation.patch`: Overrides Manifest V2 deprecation, allowing classic extensions (such as uBlock Origin MV2) to run normally.
-- `WIN-disable-annotate-downloads.patch`: Stops writing the Windows Mark-of-the-Web (`Zone.Identifier`) stream to downloaded files.
-- `WIN-Add-some-prefs-to-secure-preferences.patch`: Registers file-picker, autoplay, and screen-capture permission allowlist preferences as Windows Secure Preferences with HMAC validation against external tampering (without modifying extension prefs).
-- `WIN-Disable-first-run.patch`: Disables the first-run welcome and setup screen on Windows.
-- `WIN-Disable-search-for-image.patch`: Removes the "Search image with Google" option from context menus.
-- `WIN-Fix-log-to-file.patch`: Rotates existing Windows browser log files with UTC timestamps on startup and restricts Windows console stdio routing to `--enable-logging=stderr`.
-- `Enable-menu-on-reload-button.patch`: Adds a context menu to the reload button with Normal Reload, Hard Reload, and Empty Cache and Hard Reload.
+### 4.4 Windows Compatibility & Extensions
+- `Override-the-MV2-deprecation.patch`: Keeps older Manifest V2 extensions (such as uBlock Origin MV2) working.
+- `WIN-disable-annotate-downloads.patch`: Stops Windows from attaching the "downloaded from the internet" warning tag to downloaded files.
+- `WIN-Add-some-prefs-to-secure-preferences.patch`: Protects key permission allowlists (file picker, autoplay, screen capture) against tampering by outside programs.
+- `WIN-Disable-first-run.patch`: Skips the first-run welcome/setup screen on Windows.
+- `WIN-Disable-search-for-image.patch`: Removes the "Search image with Google" option from right-click menus.
+- `WIN-Fix-log-to-file.patch`: Rotates old browser log files with timestamps on startup and tidies up console logging output.

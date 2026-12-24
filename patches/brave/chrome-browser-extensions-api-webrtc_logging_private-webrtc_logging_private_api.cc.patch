@@ -1,0 +1,107 @@
+--- a/chrome/browser/extensions/api/webrtc_logging_private/webrtc_logging_private_api.cc
++++ b/chrome/browser/extensions/api/webrtc_logging_private/webrtc_logging_private_api.cc
+@@ -89,100 +89,11 @@ std::string HashIdWithOrigin(const std::string& security_origin,
+ // TODO(hlundin): Consolidate with WebrtcAudioPrivateFunction and improve.
+ // http://crbug.com/40515008
+ content::RenderProcessHost* WebrtcLoggingPrivateFunction::RphFromRequest(
+-    const api::webrtc_logging_private::RequestInfo& request,
+-    const std::string& security_origin,
++    const api::webrtc_logging_private::RequestInfo& /*request*/,
++    const std::string& /*security_origin*/,
+     std::string* error) {
+-  // There are 2 ways these API functions can get called.
+-  //
+-  //  1. From an allowlisted component extension on behalf of a page with the
+-  //  appropriate origin via a message from that page. In this case, either the
+-  //  guest process id or the tab id is on the message received by the component
+-  //  extension, and the extension can pass that along in RequestInfo as
+-  //  |guest_process_id| or |tab_id|.
+-  //
+-  //  2. From an allowlisted app that hosts a page in a webview. In this case,
+-  //  the app should call these API functions with the |target_webview| flag
+-  //  set, from a web contents that has exactly 1 webview .
+-#if BUILDFLAG(ENABLE_GUEST_VIEW)
+-  // If |target_webview| is set, lookup the guest content's render process in
+-  // the sender's web contents. There should be exactly 1 guest.
+-  if (request.target_webview && *request.target_webview) {
+-    content::RenderProcessHost* target_host = nullptr;
+-    int guests_found = 0;
+-    auto* guest_view_manager =
+-        guest_view::GuestViewManager::FromBrowserContext(browser_context());
+-    if (!guest_view_manager) {
+-      // Called from a context without guest views. Bail with an appropriate
+-      // error.
+-      *error = "No guest view manager found";
+-      return nullptr;
+-    }
+-    guest_view_manager->ForEachGuest(
+-        GetSenderWebContents(), [&](content::WebContents* guest_contents) {
+-          ++guests_found;
+-          target_host = guest_contents->GetPrimaryMainFrame()->GetProcess();
+-          // Don't short-circuit, so we can count how many other guest contents
+-          // there are.
+-          return false;
+-        });
+-    if (!target_host) {
+-      *error = "No webview render process found";
+-      return nullptr;
+-    }
+-    if (guests_found > 1) {
+-      *error = "Multiple webviews found";
+-      return nullptr;
+-    }
+-    return target_host;
+-  }
+-#endif  // BUILDFLAG(ENABLE_GUEST_VIEW)
+-
+-  // If |guest_process_id| is defined, directly use this id to find the
+-  // corresponding RenderProcessHost.
+-  if (request.guest_process_id) {
+-    content::RenderProcessHost* rph =
+-        content::RenderProcessHost::FromID(*request.guest_process_id);
+-    if (!rph) {
+-      *error =
+-          base::StringPrintf("Failed to get RPH fro guest proccess ID (%d).",
+-                             *request.guest_process_id);
+-    }
+-    return rph;
+-  }
+-
+-  // Otherwise, use the |tab_id|. If there's no |target_viewview|, no |tab_id|,
+-  // and no |guest_process_id|, we can't look up the RenderProcessHost.
+-  if (!request.tab_id) {
+-    *error = "No webview, tab ID, or guest process ID specified.";
+-    return nullptr;
+-  }
+-
+-  int tab_id = *request.tab_id;
+-  content::WebContents* contents = nullptr;
+-  if (!ExtensionTabUtil::GetTabById(tab_id, browser_context(),
+-                                    include_incognito_information(),
+-                                    &contents)) {
+-    *error = ErrorUtils::FormatErrorMessage(kTabNotFoundError,
+-                                            base::NumberToString(tab_id));
+-    return nullptr;
+-  }
+-  if (!contents) {
+-    *error = "Web contents for tab not found.";
+-    return nullptr;
+-  }
+-  GURL expected_origin =
+-      contents->GetLastCommittedURL().DeprecatedGetOriginAsURL();
+-  if (expected_origin.spec() != security_origin) {
+-    *error = "Invalid security origin.";
+-    return nullptr;
+-  }
+-
+-  content::RenderProcessHost* rph =
+-      contents->GetPrimaryMainFrame()->GetProcess();
+-  if (!rph) {
+-    *error = "Failed to get RPH.";
+-  }
+-  return rph;
++  *error = "WebRTC logging is disabled.";
++  return nullptr;
+ }
+
+ WebRtcLoggingController*
